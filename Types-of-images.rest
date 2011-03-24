@@ -74,7 +74,7 @@ to do something like this::
     li2_mean = large_img2.get_data().mean()
 
 The problem with the current design is that, after the ``li1_mean =`` line,
-``large_img2`` got unproxied, and there's a huge array inside it.
+``large_img1`` got unproxied, and there's a huge array inside it.
 
 Loading images, maximizing speed
 ================================
