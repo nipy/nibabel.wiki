@@ -1,3 +1,5 @@
 We're trying out the wiki for code design discussions.
 
-First away from the blocks is [[types of images]]
+First away from the blocks is 
+
+* [[types of images]]
