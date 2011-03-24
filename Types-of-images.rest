@@ -1,0 +1,13 @@
+Nibabel implicitly has two types of images
+
+* array images
+* proxy images
+
+Array images are the images you get from a typical constructor call::
+
+    import numpy as np
+    import nibabel as nib
+    arr = np.arange(24).reshape((2,3,4))
+    img = nib.Nifti1Image(arr, np.eye(4))
+
+``img`` here is an array image, that is to say that, internally, the private ``img._data`` attribute is reference to ``arr`` above.  ``img.get_data()`` just returns ``img._data``.   If you modify ``arr``, you will modify the result of ``img.get_data()``.
