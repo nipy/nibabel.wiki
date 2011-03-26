@@ -1,3 +1,7 @@
+###############
+Types of images
+###############
+
 Nibabel implicitly has two types of images
 
 * array images
@@ -110,6 +114,69 @@ modified.  So, we would like a *dirty bit* for the image, something like::
 
 The last line, like it or not, modifies ``img`` in-place.
 
+**************************************
+Array images, proxy images, copy, view
+**************************************
+
+With thanks to Roberto Viviani for some clarifying thoughts on the nipy mailing
+list.
+
+At the moment, ``img.get_data()`` always returns a reference to an array.  That
+is, whenever you call::
+
+    data = img.get_data()
+
+Then, if you modify ``data`` you will modify the next result of
+``img.get_data()``.
+
+In particular, the interface currently intends that there should be no
+functional difference between proxied images and non-proxied images.  The
+proposal below exposes a functional difference between them.
+
+When do you want a copy and when do you want a view?
+====================================================
+
+This is a discussion of this proposal::
+
+    img.get_data(copy=True|False)
+
+compared to::
+
+    img.get_data(unproxy=True|False)
+
+Summary:
+
+* array images - you nearly always want a view
+* proxy images - you may want a copy, but you want a copy only because you want
+  to leave the image as a proxy. You might want to leave the image as a proxy
+  because you want to be sure the image corresponds to the file, or save memory.
+
+For array images, it doesn't make sense to return a copy from
+``img.get_data()``, because it buys you nothing that you would not get from
+``data = img.get_data().copy()``.  This is because you can't save memory (the
+image already contains the whole array), and it won't help you be sure that the
+image has not been modified compared to the original array, because there may be
+references to the array that existed before the image was made, that can be used
+to modify the data.  So, for array images, you always want a reference, or you
+want to do a manual copy, as above.
+
+For proxied images, it does make sense to get a copy, because a) you want to
+preserve memory by not unproxying the image, and / or b) you want to be able to
+be sure that the file associated with the image still corresponds to the data.
+
+For the ``img.get_data(copy=False)`` proposal, on a proxied image, the
+``copy=False`` call, in order to return a view, must *implicitly* unproxy
+the image.
+
+Similarly, ``img.get_data(unproxy=False)`` must *implicitly* copy the image.
+
+It seems to me (MB) that an implicit copy is familiar to a numpy user, but the
+implicit unproxying may be less obvious.
+
+My (MBs) reasons then for preferring 'unproxy' to 'copy=True' or 'copy=False' or
+get_data_copy() is that 'unproxy' is closer to how I think the user would think
+about deciding what they wanted to do.
+
 ********
 Proposal
 ********
@@ -125,6 +192,10 @@ Allow the user to specify what unproxying they want with a kwarg to
 
     arr = large_img1.get_data(unproxy=False)
 
+The default would continue to be ``unproxy=True`` so that the proxied image
+would continue, by default, to behave the same way as an unproxied image
+(``get_data`` returns a view).
+
 If ``img.is_proxy`` is True, then we know that the array data has not changed.
 We then need to be sure that the ``header`` and ``affine`` data haven't changed.
 We might be able to do this with default ``copy`` kwargs to the ``get_header``
@@ -133,9 +204,24 @@ and ``get_affine`` methods::
     hdr = img.get_header(copy=True) # will be default
     aff = img.get_affine(copy=True) # will be default
 
+We could also do that by caching the original header and affine, but the header
+in particular can be rather large.
+
+For the next version of nibabel, for backwards compatibility, we'll set
+``copy=False`` to be the default, but warn about the upcoming change.  After
+that we'll set ``copy=True`` as the default.
+
 Now we can know whether the image has been modified, because if ``get_header``
 and ``get_affine`` have only been called with ``copy=True`` and ``img.is_proxy
 == True`` - then it must be the same as when loaded.
+
+This leads to an ``is_as_loaded`` property::
+
+    if img.is_as_loaded:
+        fname = img.get_filename()
+    else:
+        fname = 'tempname.nii'
+        save(img, 'tempname.nii')
 
 *********
 Questions
@@ -156,8 +242,5 @@ or some other nasty syntax.  Or can we avoid this and just do::
 How about the names in the proposal?  ``is_proxy``; ``unproxy=True``?
 
 
-
-
-
-
+.. vim: ft=rst
 
