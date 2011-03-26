@@ -1,5 +1,6 @@
 We're trying out the wiki for code design discussions.
 
-First away from the blocks is 
+These are the current *NIAPs* - nibabel increased awesomeness proposals.
 
-* [[types of images]]
+* [[NIAP1]] - towards partially immutable images
+* [[NIAP2]] - slice by slice read of large images

@@ -1,6 +1,6 @@
-###############
-Types of images
-###############
+################################
+NIAP1 - towards immutable images
+################################
 
 Nibabel implicitly has two types of images
 
