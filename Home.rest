@@ -4,3 +4,4 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 
 * [[BIAP1]] - towards partially immutable images
 * [[BIAP2]] - slice by slice read of large images
+* [[BIAP3]] - a JSON nifti header extension
