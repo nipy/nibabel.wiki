@@ -1,5 +1,5 @@
 ################################
-NIAP1 - towards immutable images
+BIAP1 - towards immutable images
 ################################
 
 Nibabel implicitly has two types of images

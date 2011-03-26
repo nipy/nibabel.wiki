@@ -1,6 +1,6 @@
-##################
- NIAP2 : Slicecopy
-##################
+#################
+BIAP2 : Slicecopy
+#################
 
 Please see https://github.com/nipy/nibabel/issues#issue/9 for motivation.
 

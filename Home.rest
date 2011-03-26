@@ -1,6 +1,6 @@
 We're trying out the wiki for code design discussions.
 
-These are the current *NIAPs* - nibabel increased awesomeness proposals.
+These are the current *BIAPs* - niBabel increased awesomeness proposals.
 
-* [[NIAP1]] - towards partially immutable images
-* [[NIAP2]] - slice by slice read of large images
+* [[BIAP1]] - towards partially immutable images
+* [[BIAP2]] - slice by slice read of large images
