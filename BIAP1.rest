@@ -177,6 +177,29 @@ My (MBs) reasons then for preferring 'unproxy' to 'copy=True' or 'copy=False' or
 get_data_copy() is that 'unproxy' is closer to how I think the user would think
 about deciding what they wanted to do.
 
+The ``unproxy=False`` case covers the situation where you want to preserve
+memory.  It doesn't fully cover the cases where we want to keep track of when
+the image data has been modified.
+
+Here there are three cases:
+
+* array image, instantiated with an array; the image data can be modified using
+  the array reference passed into the image - we can't know whether the data has
+  been modified without doing hashing or similar.
+* proxy image; the array data is still in the file, so we know it corresponds to
+  the file.
+* proxy images that have been converted to array images, but have not passed out
+  a reference to the data.  Let's call these *shy unproxied* images.  For
+  example, with an API like this::
+
+    img = load('test.nii')
+    data = img.get_data(copy=True)
+
+  the ``img`` is now an array image, but there's no public reference to the
+  internal array object.  Someone could get one by cheating with ``ref =
+  img._data``, but, we don't need to worry about that - following Python's "mess
+  around if you like but take the consequences" philosophy.
+
 ********
 Proposal
 ********
@@ -191,6 +214,17 @@ Allow the user to specify what unproxying they want with a kwarg to
 ``get_data()``::
 
     arr = large_img1.get_data(unproxy=False)
+
+* for proxied images, ``unproxy=False`` would leave the underlying array data as
+  a pointer to the file.  The returned ``arr`` would be therefore a copy of the
+  data as loaded from file, and ``arr[0] = 99`` would have no effect on the data
+  in the image.  ``unproxy=True`` would convert the proxy image into an
+  array image (load the data into memory, return reference).  Here ``arr[0] =
+  99`` would affect the data in the image
+* for array images, ``unproxy`` would always be ignored.
+
+Thus ``unproxy=True`` in fact means,
+``unproxy_if_this_is_a_proxy_do_nothing_otherwise``.
 
 The default would continue to be ``unproxy=True`` so that the proxied image
 would continue, by default, to behave the same way as an unproxied image
