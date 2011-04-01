@@ -64,6 +64,29 @@ the nifti header correctly, and raise an error if the nifti record clashes with
 the extension (nifti says something other than unknown, and extension has
 another of the known values but not the same as the nifti).
 
+Measurement frame
+=================
+
+NRRD also has the useful concept of ``measurement_frame``.  Let us say that
+there are 3 output axes for the NRRD - see :ref:`nrrd-space` - then the
+*measurement frame* is a 3 by 3 matrix.  The measurement frame has the idea that
+the measurement (say, vectors, or tensors) have natural coordinate axes in which
+they were made.  For example, vectors stored in the image could be (3,) vectors
+of coordinates relative to 3 axes.  In this case, the first column of the
+measurement frame matrix would be the orientation of the first measurement axis
+relative to the output space axes.  In our case, where nifti assumes RAS+ axes,
+this will therefore be the distance (usually unit) moved in the RL, PA, IS
+directions when moving one unit along the first vector coordinate system axis.
+
+See `more about measurement frame
+<http://www.na-mic.org/Wiki/index.php/NAMIC_Wiki:DTI:Nrrd_format#Understanding_necessary_NRRD_fields>`_
+on the NAMIC wiki.
+
+We do need this to express, in particular, the relationship of DWI gradient
+tables to RAS+ space, and therefore voxel space.  In our case the measurement
+frame will be a 3 by N matrix, where N is the number of axes of the measurement
+- typically also 3.
+
 .. _nrrd-space:
 
 NRRD space
@@ -113,7 +136,7 @@ Min / max
 
 Not in standard nifti.  There are nifti ``glmin`` and ``glmax``, and ``calmin``
 and ``calmax``.  The ``gl`` variables are marked as "UNUSED", and they are ints,
-so that can't be used to store either the min or max of a floating point
+so they can't be used to store either the min or max of a floating point
 datatype or the old min and old max of a floating point datatype.  The ``cal``
 variables are recorded as being for display.
 
@@ -177,6 +200,10 @@ the last entry in the JSON above. The nifti ``dim_info`` code allows the nifti
 to say which is the slice, frequency and phase axes in the first three axes.
 NRRD here is obviously more expressive.
 
+We may also benefit from axis tick labels stored directly.  So, the fourth axis
+might be time, but we've sample discontinuously at ``t=(0, 2, 2.4, 7, 11)`` or
+similar.  In this case we'd replace ``min`` and ``max`` with ``centers``, where
+``centers`` would be a vector of the same length as the axis.
 
 .. _NRRD definition: http://teem.sourceforge.net/nrrd/format.html
 .. _nifti1.h: http://nifti.nimh.nih.gov/pub/dist/src/niftilib/nifti1.h
