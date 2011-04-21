@@ -91,6 +91,18 @@ Why this java-like interface?
 For the data - because ``_data`` could be a proxy, and I wanted to keep that to
 myself for now.
 
+For the header and the affine - I thought both needed to be copied when
+instantiating the image.  Imagine::
+
+    hdr = loaded_img.get_header()
+    new_img = nib.Nifti1Image(arr, aff, hdr)
+    hdr['descrip'] = 'a string'
+
+We probably don't want setting ``hdr['descrip']`` in this case to affect *both*
+``loaded_img`` and ``new_img``.  If ``header`` or ``affine`` is a simple
+attribute, then one header can easily be attached to multiple images, and this
+could be confusing.
+
 For the header - because I wanted to forbid setting of the header attribute, on
 the basis that the header type must be correct for it to be possible to save the
 image, or predict what fields etc would be available in a given image.
@@ -101,6 +113,42 @@ setting affine could conflict with affine information in the header.
 Last, I had wanted a path to images that, if they are not immutable, at least
 we may be able to know the image has not been modified after load.  Protecting
 access with these accessor methods makes this easier.  See below.
+
+*******************
+Filenames, filemaps
+*******************
+
+Filenames are stored in the ``file_map`` attribute - a simple dictionary, with
+one key, value pair for each file needed to save the image.  For example, for
+Nifti pair images, as we've seen:
+
+>>> sorted(img.file_map.keys())
+['header', 'image']
+
+The values are ``FileHolder`` instances:
+
+>>> type(img.file_map['header'])
+<class 'nibabel.fileholders.FileHolder'>
+
+A ``FileHolder`` has these attributes:
+
+>>> sorted(img.file_map['header'].__dict__.keys())
+['filename', 'fileobj', 'pos']
+
+so it can store image filenames, or a fileobj.  In either case it can store a
+position in the file at which the data starts - ``pos``.  This is for the case
+when we pass the image a fileobj at a certain position, given by
+``orig_pos = fileobj.tell()`` - and then read - in fact - the header.  Now the fileobj has
+a different position.  We may need to pass this filemap to a new image.  In
+order for this to make sense we need to do a ``fileobj.seek(orig_pos)`` before
+reading the information from the file.
+
+Why can't we do this seek after reading the header, so that we leave it at the
+correct position for a subsequent read?  We could do this if the ``fileobj`` is
+a simple thing like a python ``file`` instance or a ``StringIO`` thing, because
+seeks are very quick.  For other file-like objects, such as ``gzip.GzipFile`` or
+``bz2.BZ2File`` instances, a seek cam be very slow.  Hence we want to avoid
+doing this seek until we have to.
 
 *********
 Questions
