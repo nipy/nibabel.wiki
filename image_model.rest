@@ -147,7 +147,7 @@ Why can't we do this seek after reading the header, so that we leave it at the
 correct position for a subsequent read?  We could do this if the ``fileobj`` is
 a simple thing like a python ``file`` instance or a ``StringIO`` thing, because
 seeks are very quick.  For other file-like objects, such as ``gzip.GzipFile`` or
-``bz2.BZ2File`` instances, a seek cam be very slow.  Hence we want to avoid
+``bz2.BZ2File`` instances, a seek can be very slow.  Hence we want to avoid
 doing this seek until we have to.
 
 *********
