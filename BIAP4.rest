@@ -102,7 +102,7 @@ varying (per slice or volume).
 
 Use this API to get metadata.  Try and make this work with functions outside the
 `SpatialImage` such as `four_to_three` and `three_to_four` in `nibabel.funcs`.
-These functions could use the `extra` API to get slice meta-information.
+These functions could use the `extra` API to get varying meta-information.
 
 ** TODO : specific proposal for `SpatialImage` and `extra` API changes **
 
