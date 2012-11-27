@@ -5,30 +5,32 @@ BIAP4 - merging nibabel and dcmstack
 In which we set out what dcmstack_ does and how it might integrate with the
 nibabel objects and functions.
 
-This first draft is my (MBs) understanding of what Brendan Moloney told me
-today (21 Nov 2012).
+This document was created on Nov. 21, 2012 by Matthew Brett. Updated Nov. 25, 
+2012 by Brendan Moloney.
 
 ********
 Overview
 ********
 
 dcmstack reads a series of DICOM images, works out their relationship in terms
-of slices and volumes, and compiles them into nifti volumes.
+of slices and volumes, and compiles them into multidimensional volumes. It can 
+produce the corresponding data volume and affine, or a Nifti image (with any 
+additional header information set appropriately).
 
-In the course of the read, dcmstack creates a `DcmMetaExtension` object :
-https://github.com/moloney/dcmstack/blob/master/src/dcmstack/dcmmeta.py#L92
+In the course of the read, dcmstack creates a `DcmMetaExtension` object for 
+each input file. The DcmMetaExtension_ contains a copy of all the meta data in 
+the DICOM header. The set of DcmMetaExtensions are then merged together in the 
+same order as the image data to create a single DcmMetaExtension that 
+summarizes all of the meta data for the series.
 
-The DcmMetaExtension contains copied, summarized or inferred information from
-reading the slice by slice or volume DICOM information from the DICOM headers.
+To summarize the meta data, each element is classified based on how the values 
+repeat (e.g. per-slice or per-volume). Each element has a name (the keyword from 
+the DICOM standard) and one or more values (depending on the classification). 
+The DcmMetaExtension can can be serialized to JSON, with each classification's
+meta data stored stored in a separate nested dict.
 
-As one or more DICOMs are read, the DcmMetaExtension fills out its fields.
-
-Some fields in the DcmMetaExtension are identified as being per-slice, others as
-being per-volume.
-
-After reading the information into the DcmMetaExtension, dcmstack gets the pixel
-data, and affine, and compiles that into a Nifti image, with the
-DcmMetaExtension as a header extension.
+While creating the Nifti image output, the DcmMetaExtension can be added as a 
+header extension.
 
 When working with these images, it's attractive to be able to keep track of the
 meta-information in the DcmMetaExtension.   For example, when taking slice out
@@ -56,18 +58,18 @@ Plan
 ----
 
 Refactor `DcmMetaExtension` to inherit from `object`.  Maybe rename `DcmMeta` or
-something.  Make a `NiftiExtension` object when needed by with a new object
+something.  Make a `NiftiExtension` object when needed with a new object
 wrapping the `DcmMeta` in the Extension API?
 
 Keeping track of metadata when manipulating images
 ==================================================
 
 When slicing images, it is good to be able to keep track of the relevant DICOM
-metadata for the particular slice.  Or when merging images, it is good go be
+metadata for the particular slice.  Or when merging images, it is good to be
 able to compile the metadata across slices into the (e.g) volume metadata. Or,
-say, when coregistering an image, it is good to be able to rewrite the metadata
-to point out that the slice times or positions may have been changed by the
-coregistration.
+say, when coregistering an image, it is good to be able to know that the 
+metadata that is per-slice no longer directly corresponds to a slice of the 
+data array. 
 
 At the moment, dcmstack deals with this by wrapping the image with DICOM meta
 information in `NiftiWrapper` object : see
@@ -94,7 +96,7 @@ Put the `DcmMeta` data into the `extra` object that is input to the
 Add a `get_meta` method to `SpatialImage` that uses the to-be-defined API of the
 `extra` object.  Maybe, by default, this would just get keys out of the mapping.
 
-Define an API for the `extra` object to give back metadata for slices.
+Define an API for the `extra` object to give back metadata for slices or volumes.
 
 Use this API to get slices.  Try and make this work with functions outside the
 `SpatialImage` such as `four_to_three` and `three_to_four` in `nibabel.funcs`.
@@ -126,5 +128,5 @@ specialized for each known DICOM format variation.  Put the rules for slice
 information etc into each class.
 
 .. _dcmstack : https://github.com/moloney/dcmstack
-
+.. _DcmMetaExtension : https://github.com/moloney/dcmstack/blob/master/src/dcmstack/dcmmeta.py#L92
 .. vim: ft=rst
