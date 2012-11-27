@@ -38,7 +38,8 @@ of a 3D volume, we want to keep track of the information specific to the chosen
 slice, and remove information for other slices.
 
 At the moment, dcmstack only creates Nifti images.  There's no reason that this
-should be so, and the relationship of dcmstack to Nifti should be more flexible.
+should be so, and the relationship of dcmstack to other spatial images should be 
+more flexible.
 
 ******
 Issues
@@ -96,9 +97,10 @@ Put the `DcmMeta` data into the `extra` object that is input to the
 Add a `get_meta` method to `SpatialImage` that uses the to-be-defined API of the
 `extra` object.  Maybe, by default, this would just get keys out of the mapping.
 
-Define an API for the `extra` object to give back metadata for slices or volumes.
+Define an API for the `extra` object to give back metadata that is potentially 
+varying (per slice or volume).
 
-Use this API to get slices.  Try and make this work with functions outside the
+Use this API to get metadata.  Try and make this work with functions outside the
 `SpatialImage` such as `four_to_three` and `three_to_four` in `nibabel.funcs`.
 These functions could use the `extra` API to get slice meta-information.
 
@@ -118,7 +120,7 @@ slice-by-slice information for the volume contained.  There's not automatic way
 of detecting slice-by-slice information in this case, so we have to specify
 which fields are slice-by-slice when reading.  That is, we need to specialize
 the DICOM read for each type of volume-containing DICOM - such as Mosaic or the
-Philips multi format (?).
+Philips multi-frame format.
 
 Plan
 ----
