@@ -7,4 +7,7 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 * [[BIAP3]] - a JSON nifti header extension
 * [[BIAP4]] - merge of nibabel and dcmstack
 
-In parallel - there's a general discussion of the nibabel image model in [[image_model]]
+In parallel - there are some general discussions:
+
+* the nibabel image model in [[image_model]]
+* working out data packages in [[data packages]]
