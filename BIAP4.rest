@@ -22,6 +22,8 @@ API::
     >>> data = nii.get_data()
     >>> print data.shape
     (256, 256, 24, 8)
+    >>> print nii.get_meta('RepetitionTime')
+    3500.0
     >>> echo_times = [nii.get_meta('EchoTime', (0, 0, 0, idx)) 
                       for idx in xrange(data.shape[-1])]
     >>> print echo_times
