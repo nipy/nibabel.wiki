@@ -5,8 +5,27 @@ BIAP4 - merging nibabel and dcmstack
 In which we set out what dcmstack_ does and how it might integrate with the
 nibabel objects and functions.
 
-This document was created on Nov. 21, 2012 by Matthew Brett. Updated Nov. 25, 
-2012 by Brendan Moloney.
+**********
+Motivation
+**********
+
+It is very common to convert source DICOM images to another format, typically 
+Nifti, before doing any image processing. The Nifti format is significantly 
+easier to work with and has wide spread compatibility. However, the vast 
+amount of meta data stored in the source DICOM files will be lost.
+
+After implementing this proposal, users will be able to preserve all of the meta 
+data from the DICOM files during conversion, including meta data from private 
+elements. The meta data will then be easily accessible through the `SpatialImage`
+API::
+    >>> nii = nb.load('input.nii')
+    >>> data = nii.get_data()
+    >>> print data.shape
+    (256, 256, 24, 8)
+    >>> echo_times = [nii.get_meta('EchoTime', (0, 0, 0, idx)) 
+                      for idx in xrange(data.shape[-1])]
+    >>> print echo_times
+    [16.4, 32.8, 49.2, 65.6, 82.0, 98.4, 114.8, 131.2]
 
 ********
 Overview
