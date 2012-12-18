@@ -28,6 +28,14 @@ API::
                       for idx in xrange(data.shape[-1])]
     >>> print echo_times
     [16.4, 32.8, 49.2, 65.6, 82.0, 98.4, 114.8, 131.2]
+    >>> print nii.get_meta('AcquisitionTime', (0, 0, 1, 0))
+    110455.370000
+    >>> print nii.get_meta('AcquisitionTime', (0, 0, 2, 0))
+    110457.272500
+    >>> print nw.get_meta('AcquisitionTime', (0, 0, 1, 1))
+    110455.387500
+
+
 
 ********
 Overview
