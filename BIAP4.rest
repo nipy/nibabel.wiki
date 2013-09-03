@@ -17,13 +17,15 @@ amount of meta data stored in the source DICOM files will be lost.
 After implementing this proposal, users will be able to preserve all of the meta 
 data from the DICOM files during conversion, including meta data from private 
 elements. The meta data will then be easily accessible through the `SpatialImage`
-API::
+API:
     >>> nii = nb.load('input.nii')
     >>> data = nii.get_data()
-    >>> print data.shape
+    >> print data.shape
     (256, 256, 24, 8)
     >>> print nii.get_meta('RepetitionTime')
     3500.0
+
+
     >>> echo_times = [nii.get_meta('EchoTime', (0, 0, 0, idx)) 
                       for idx in xrange(data.shape[-1])]
     >>> print echo_times
