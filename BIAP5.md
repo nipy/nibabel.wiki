@@ -1,4 +1,3 @@
-
 # BIAP5 - a streamlines converter
 
 The first objective of this proposal is to add support to other streamlines format. The second objective is to be able to easily convert from one file format to another.
