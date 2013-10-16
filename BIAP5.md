@@ -18,7 +18,7 @@ After implementing this proposal, users could load and use streamlines file like
      array([ [4, 4, 4],
              [5, 5, 5] ])]
     >>> nib.streamlines.convert('my_trk.trk', 'my_tck.tck')
-    >>> f2 = nib.streamlines.load('my_trk.trk')
+    >>> f2 = nib.streamlines.load('my_trk.tck')
     >>> type(f2)
     nibabel.streamlines.tck.TckFile
     >>> f2.get_points(as_generator=False)
@@ -28,11 +28,11 @@ After implementing this proposal, users could load and use streamlines file like
      array([ [4, 4, 4],
              [5, 5, 5] ])]
 
-Of course, similar functions will be available for 'scalars' (per points) and 'properties' (per streamline) as defined in the TrackVis format.
+Of course, similar functions will be available for 'scalars' (per point) and 'properties' (per streamline) as defined in the TrackVis format.
 
 
 ## Overview
-All content related to streamlines should be kept in a separated folder, in this case ``nibabel.streamlines``. A first file, ``streamline_format.py``, would contain base classes acting as general interfaces from which new streamlines format will inherit. The general class ``StreamlineFile`` would look like this:
+All code related to managing streamlines should be kept in a separate folder: ``nibabel.streamlines``. A first file, ``streamline_format.py``, would contain base classes acting as general interfaces from which new streamlines format will inherit. The general class ``StreamlineFile`` would look like this:
 
     class StreamlineFile:
         @staticmethod
@@ -81,12 +81,12 @@ Once, the right interface is in place, the conversion part should be quite easy.
         out_fileobj = out_format(hdr, points, scalars, properties)
         out_fileobj.save(out_filename)
 
-Of course, this implies some sort of general header comptatible with every format.
+Of course, this implies some sort of general header compatible with every format.
 
 
 ## Issues
 
 ### Header
-Like it is done in NiBabel, headers should be defined using the ``numpy.dtype`. This consists of a list of tuples, each one containing information (name, datatype and shape) about one field of the header. Once loaded, the header will acted as a dictionary using the name of each field as the key. Ideally, header of different formats should be the same, but it is not. To avoid manually writing each possible conversion between header formats, a general architecture should be put in place.
+Like it is done in NiBabel, headers should be defined using the ``numpy.dtype`. This consists of a list of tuples, each one containing information (name, datatype and shape) about one field of the header. Once loaded, the header will acted as a dictionary using the name of each field as the key. Ideally, header of different formats would be the same, but it is not. To avoid manually writing each possible conversion between header formats, a general architecture should be put in place.
 
-One solution is to declare some sort of ``CommonHeader`` containing an enum of the most common field (i.e. NB_FIBERS, VOXEL_SIZES, DIMENSIONS, etc). Like that, instead of specifying a field's name in the header definition, the suited enum constant should be used if there is one, otherwise the name is hard coded to a string representing the field. It should be make clear, in the documentation of ``CommonHeader``, what is the expected value of a common field.
+One solution is to define some sort of ``CommonHeader`` containing an enum of the most common field (i.e. NB_FIBERS, VOXEL_SIZES, DIMENSIONS, etc). Like that, instead of specifying a field's name in the header definition, the suited enum constant should be used if there is one, otherwise the name is hard coded to a string representing the field. It should be make clear, in the documentation of ``CommonHeader``, what is the expected value of a common field.
