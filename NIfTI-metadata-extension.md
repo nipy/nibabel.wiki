@@ -2,7 +2,6 @@ The current NIfTI header definition does not contain enough metadata to complete
 
 We propose to structure the JSON object like this:
 
-
-
+![Notes from a meeting with Matthew, Bob, & Gunnar](http://cni.stanford.edu/download/nifti_header_extension_notes.jpg)
 
 
