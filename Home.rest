@@ -7,6 +7,7 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 * [[BIAP3]] - a JSON nifti header extension
 * [[BIAP4]] - merge of nibabel and dcmstack
 * [[BIAP5]] - a streamlines converter
+* [[JSON header extension]] - a NIfTI header extension in JSON
 
 In parallel - there are some general discussions:
 
