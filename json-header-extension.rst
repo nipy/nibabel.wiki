@@ -8,10 +8,9 @@ JSON, as y'all know, encodes strings, numbers, objects and arrays, An
 object is like a Python dict, with strings as keys, and an array is like a
 Python list.
 
-In what follows, I will build dicts and arrays corresponding to the JSON of the
-header. The dicts correspond to JSON objects, and lists correspond to JSON
-arrays. In each case, the ``json.dumps`` of the given Python object gives the
-corresponding JSON string.
+In what follows, I will build dicts and lists corresponding to the objects and
+arrays of the JSON header. In each case, the ``json.dumps`` of the given Python
+object gives the corresponding JSON string.
 
 I'll use the term *field* to refer to a key, value pair from a Python dict /
 JSON object.
@@ -52,8 +51,10 @@ in an unrelated JSON file.
   string, and both ``pico`` and ``extra`` are optional.  Header versions with
   the same ``major`` value are forwards compatible -- that is, a reader that can
   read a header with a particular major version should be able to read any
-  header with that major version.  Versions with different ``major`` numbers do
-  not need to be compatible in this sense.
+  header with that major version.  Specifically, any changes to the header
+  format within major version number should allow older readers of that major
+  version to read the header correctly, but can expand on the information in the
+  header, so that older readers can safely ignore new information in the header.
 * All fields other than ``nipy_hdr_version`` are optional.  ``hdr`` above is
   therefore the minimal valid header.
 
@@ -72,8 +73,8 @@ All image metadata fields are optional.
 
 As for all keys in this standard, IM keys are case sensitive.  IM keys that
 begin with a capital letter must be from the DICOM data dictionary standard
-short names. Call these "DICOM IM keys".  This is to conform to the *simple
-DICOM* principle.
+short names (DICOM keyword). Call these "DICOM IM keys".  This is to conform
+to the *simple DICOM* principle.
 
 Keys beginning with "extended" will be read and written, but not further
 processed by a header reader / writer.  If you want to put extra fields into the
@@ -97,7 +98,28 @@ Questions:
 * Should DICOM values be allowed at this level that in fact refer to a
   particular axis, and therefore might go in the ``axis_metadata`` elements?
 * How should we relate the DICOM standard values to JSON?  For example, how
-  should we store dates and times?
+  should we store dates and times?  One option would be to use the new DICOM
+  JSON encoding for DICOM values, but omitting the tag and value
+  representation (VR).  For example, the DICOM JSON spec has::
+
+        "00080070": {
+            "vr": "LO",
+            "Value": [ "SIEMENS" ]
+        },
+
+  but we might prefer::
+
+        "Manufacturer": "SIEMENS"
+
+  Using the DICOM data dictionary we can reconstruct the necessary tag and VR,
+  so our version is lossless if the DICOM keyword exists in the DICOM data
+  dictionary. Of course this may well not be true for private tags, or if the
+  keyword comes from a DICOM dictionary that is later than the one we are
+  using to look up the keyword. For the latter, we could make sure we're
+  always using the latest dictionary. For the private tags, we might want to
+  recode these in any case, maybe using our own dictionary.  Maybe it is
+  unlikely we will want to reconstruct the private tags of a DICOM file from
+  the JSON.  Comments welcome.
 
 ******************************************
 The header will usually contain axis names
@@ -135,39 +157,43 @@ to the first, second, third and fourth axes respectively. In the example above,
 the ``set()`` of ``axis_names`` must be a superset of the union of all axis
 names specified in the ``applies_to`` fields of ``axis_metadata`` elements.
 
-***************************************
-The header will often contain axis data
-***************************************
+*******************************************
+The header will often contain axis metadata
+*******************************************
 
-``axis_metadata`` is a list of *axis data elements*.
+``axis_metadata`` is a list of *axis metadata elements*.
 
-Each *axis data element* in the ``axis_metadata`` list gives data that
+Each *axis metadata element* in the ``axis_metadata`` list gives data that
 applies to a particular axis, or combination of axes.  ``axis_metadata`` can
 be empty:
 
 >>> hdr['axis_metadata'] = []
 
-but we prefer you delete this section if empty, following the *delete default*
+We prefer you delete this section if it is empty, following the *delete default*
 principle.
 
-The axis data element
-=====================
+The axis metadata element
+=========================
 
-An axis data element must contain a field ``applies_to``, with a value that is a
-list that contains one or more values from ``axis_names``.  From the above
-example, the following would be valid axis data elements:
+An axis metadata element must contain a field ``applies_to``, with a value that
+is a list that contains one or more values from ``axis_names``.  From the above
+example, the following would be valid axis metadata elements:
 
->>> element = dict(applies_to=['time'])
->>> element = dict(applies_to=['slice'])
->>> element = dict(applies_to=['slice', 'time'])
+>>> hdr = dict(nipy_hdr_version='1.0',
+...            axis_names = ["frequency", "phase", "slice", "time"],
+...            axis_metadata = [
+...                dict(applies_to = ['time']),
+...                dict(applies_to = ['slice']),
+...                dict(applies_to = ['slice', 'time']),
+...            ])
 
-The element will usually also have axis metadata fields.  For example:
+The elements will usually also have axis metadata fields.  For example:
 
 >>> element = dict(applies_to=['time'],
 ...                TimeSliceVector=[0, 2, 4])
 
 As for image metadata keys, keys that begin with a capital letter are DICOM
-standard short names.
+standard keywords.
 
 A single axis name for ``applies_to`` specifies that any axis metadata values in
 the element apply to the named axis.
@@ -187,7 +213,7 @@ More than one axis name for ``applies_to`` specifies that any values in the
 element apply to the combination of the given axes.
 
 In the case of more than one axis for ``applies_to``, the axis metadata values
-apply to the cartesian product of the image axis values.  For example, if the
+apply to the Cartesian product of the image axis values.  For example, if the
 values of ``applies_to`` == ``['slice', 'time']``, and the slice and time axes
 in the array are lengths (6, 10) respectively, then the values apply to all
 combinations of the 6 possible values for slice indices and the 10 possible
@@ -206,7 +232,7 @@ values for the time indices.  The axis metadata values in this case can be:
   (slice, time) to be of shape (S, 1, ...) or (1, T, ...) where the arrays give
   (respectively): one vector / array for each point of the slice axis, but
   applying to every value of the time axis, or; one vector / array for each
-  point of the time axis but applyig to every point of the slice axis.  Of
+  point of the time axis but applying to every point of the slice axis.  Of
   course these may better go as axis metadata for the slice and time axes
   respectively. See :ref:`q_vector` for an example where this kind of
   specification can be useful.
@@ -246,7 +272,7 @@ The ``q_vector`` axis metadata field
 ====================================
 
 We define an axis metadata field ``q_vector`` which gives the q vector
-corresponding to the diffision gradients applied.
+corresponding to the diffusion gradients applied.
 
 The ``q_vector`` should apply to (``applies_to``) four axes, of which three are
 the 3D spatial dimensions, and the fourth corresponds to image volume.
@@ -281,7 +307,111 @@ having b value of 1000.
 
 The first value corresponds to the direction along the first named image axis
 ('frequency'), the second value to direction along the second named axis
-('phase'), and the third corresponds to 'slice'.
+('phase'), and the third to direction along the 'slice' axis.
 
 Note that the ``q_vector`` is always specified in the axes of the image. This is
-the same convention as FSL uses for the ``bvals, bvecs`` files.
+the same convention as FSL uses for its ``bvals`` and ``bvecs`` files.
+
+``slice_acquisition_times`` field
+=================================
+
+This gives a list of times of acquisition of each slice in milliseconds relative
+to the beginning of the volume.
+
+Applies to an image axis representing slices.
+
+We use "slice" as the axis name here, but any name is valid.
+
+>>> element = dict(applies_to=['slice'],
+...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
+
+NIfTI 1 and 2 can encode some slice acquisition times using a somewhat
+complicated scheme, but they cannot - for example - encode multi-slice
+acquisitions, and NIfTI slice time encoding is rarely set.
+
+I propose that ``slice_acquisition_times`` always override the NIfTI
+specification when this value is specified in JSON.
+
+``volume_acquisition_times`` field
+==================================
+
+This is a list of times of acquisition of each volume in milliseconds relative
+to the beginning of the acquisition of the run.
+
+The field applies to an image axis representing volumes.
+
+These values can be useful for recording runs with missing or otherwise
+not-continuous time data.
+
+We use "time" as the axis name, but any name is valid.
+
+>>> element = dict(applies_to=['time'],
+...                volume_acquisition_times=[0, 120, 240, 480, 600])
+
+Milliseconds is a reasonable choice for units because a Python integer can
+decode / encode any integer number in the JSON correctly, a signed 32-bit int
+can encode to around 6000 hours, and a 32-bit float can encode to 23 hours
+without loss of precision.
+
+``axis_meanings`` field
+=======================
+
+So far we are allowing any axis to be a slice or volume axis, but it might be
+nice to check.  One way of doing this is:
+
+>>> element = dict(applies_to=['mytime'],
+...                axis_meanings=["volume", "time"],
+...                volume_acquisition_times=[0, 120, 240, 480, 600])
+>>> element = dict(applies_to=['myslice'],
+...                axis_meanings=["slice"],
+...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
+
+In this case we can assert that ``slice_acquisition_times`` applies to an axis
+with meanings that include "slice" and that ``volume_acquisition_times``
+applies to an axis with meaning "volume".  For example:
+
+>>> # Should raise an error on reading full JSON
+>>> element = dict(applies_to=['myslice'],
+...                axis_meanings=["volume"],
+...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
+
+This might also help for the situation where there is more than one frequency
+axis:
+
+>>> hdr = dict(nipy_hdr_version='1.0',
+...            axis_names = ["frequency1", "frequency2", "slice", "time"],
+...            axis_metadata = [
+...                dict(applies_to = ["frequency1"],
+...                     axis_meanings = ["frequency"]),
+...                dict(applies_to = ["frequency2"],
+...                     axis_meanings = ["frequency"]),
+...                dict(applies_to = ['slice'],
+...                     axis_meanings = ["slice"]),
+...                dict(applies_to = ['time'],
+...                     axis_meanings = ["time", "volume"]),
+...            ])
+
+We can also check that space axes really are space axes:
+
+>>> hdr = dict(nipy_hdr_version='1.0',
+...            axis_names = ["frequency", "phase", "slice", "time"],
+...            axis_metadata = [
+...                dict(applies_to = ["frequency"],
+...                     axis_meanings = ["frequency", "space"]),
+...                dict(applies_to = ["phase"],
+...                     axis_meanings = ["phase", "space"]),
+...                dict(applies_to = ["slice"],
+...                     axis_meanings = ["slice", "space"]),
+...                dict(applies_to = ["time"],
+...                     axis_meanings = ["time", "volume"]),
+...                dict(applies_to=["frequency", "phase", "slice", "time"],
+...                     q_vector = [[[[
+...                                   [0, 0, 0],
+...                                   [1000, 0, 0],
+...                     ]]]])
+...                ])
+
+For the ``q_vector`` field, we can check that all of the ``applies_to`` axes
+("frequency", "phase", "slice", "time").
+
+Comments welcome.
