@@ -19,11 +19,6 @@ JSON object.
 General principles
 ******************
 
-We'll try to follow some general principles from the NRRD format.  In
-particular, we encourage you, gentle user, to remove all values from headers
-that correspond to the default, so that written headers only express deviation
-from default values. Call this the *delete defaults* principle.
-
 We specify image axes by name in the header, and give the correspondence of the
 names to the image array axes by the order of the names. This is the
 ``axis_names`` field at the top level of the header.
@@ -35,6 +30,12 @@ header should change only in the ordering of the axis names in
 The JSON header should make sense as a key, value pair store for DICOM
 fields using a standard way of selecting DICOM fields -- the *simple DICOM*
 principle.
+
+********
+See also
+********
+
+* NRRD_ format.
 
 ******************************************
 The header must contain the header version
@@ -169,8 +170,8 @@ be empty:
 
 >>> hdr['axis_metadata'] = []
 
-We prefer you delete this section if it is empty, following the *delete default*
-principle.
+We prefer you delete this section if it is empty, to avoid clutter, but hey,
+mi casa, su casa.
 
 The axis metadata element
 =========================
@@ -414,4 +415,102 @@ We can also check that space axes really are space axes:
 For the ``q_vector`` field, we can check that all of the ``applies_to`` axes
 ("frequency", "phase", "slice", "time").
 
-Comments welcome.
+``multi-affine`` field
+======================
+
+Use case
+--------
+
+When doing motion correction on a 4D image, we calculate the required affine
+transformation from |--| say |--| the second image to the first image; the
+third image to the first image; etc. If there are N volumes in the 4D image,
+we would need to store N-1 affine transformations.  If we have registered to
+the mean volume of the volume series instead of one of the volumes in the
+volume series, then we need to store all N transforms.
+
+We often want to store this set of required transformations with the image,
+but NIfTI does not allow us to do that.  SPM therefore stores these transforms
+in a separate MATLAB-format ``.mat`` file.  We currently don't read these
+transformations because we have no API in nibabel to present or store multiple
+affines.
+
+Implementation
+--------------
+
+Assume the 4D volume has T time points (volumes).
+
+There are two ways we could implement the multi-affines. The first would be to
+have (1 x 1 x 1 x T x 3 x 4) array of affines, with one for each volume / time
+point.  This would use the same general idea as the `q_vector` field:
+
+>>> element = dict(applies_to=['frequency', 'phase', 'slice', 'time'],
+...                multi_affine = [[[[
+...                               [[   2.86,   -0.7 ,    0.83,  -80.01],
+...                                [   0.71,    2.91,    0.01, -114.59],
+...                                [  -0.54,    0.13,    4.42,  -54.34]],
+...                               [[   2.87,   -0.38,    1.19,  -92.77],
+...                                [   0.31,    2.97,    0.45, -110.87],
+...                                [  -0.82,   -0.2 ,    4.32,  -33.89]],
+...                               [[   2.97,   -0.39,    0.31,  -78.95],
+...                                [   0.33,    2.9 ,    1.06, -116.99],
+...                                [  -0.29,   -0.68,    4.36,  -36.41]],
+...                               [[   2.93,   -0.5 ,    0.61,  -78.02],
+...                                [   0.4 ,    2.9 ,    0.99, -118.9 ],
+...                                [  -0.5 ,   -0.59,    4.35,  -33.61]],
+...                               [[   2.95,   -0.44,    0.49,  -77.86],
+...                                [   0.3 ,    2.78,    1.62, -125.83],
+...                                [  -0.46,   -1.03,    4.17,  -21.66]]
+...                  ]]]])
+>>> np.array(element['multi_affine']).shape
+(1, 1, 1, 5, 3, 4)
+
+Another option would be to partially follow NRRD in giving the column
+vectors from the affine to the axis to which they apply, and split the
+translation into a separate offset vector:
+
+>>> hdr = dict(nipy_hdr_version='1.0',
+...            axis_names = ["frequency", "phase", "slice", "time"],
+...            axis_metadata = [
+...                dict(applies_to=['frequency', 'time'],
+...                     output_vector = [[
+...                              [ 2.86, 0.71, -0.54],
+...                              [ 2.87, 0.31, -0.82],
+...                              [ 2.97, 0.33, -0.29],
+...                              [ 2.93, 0.4 , -0.5 ],
+...                              [ 2.95, 0.3 , -0.46],
+...                              ]]),
+...                dict(applies_to=['phase', 'time'],
+...                     output_vector = [[
+...                              [ -0.7 , 2.91,  0.13],
+...                              [ -0.38, 2.97, -0.2 ],
+...                              [ -0.39, 2.9 , -0.68],
+...                              [ -0.5 , 2.9 , -0.59],
+...                              [ -0.44, 2.78, -1.03],
+...                              ]]),
+...                dict(applies_to=['slice', 'time'],
+...                     output_vector = [[
+...                              [ 0.83, 0.01, 4.42],
+...                              [ 1.19, 0.45, 4.32],
+...                              [ 0.31, 1.06, 4.36],
+...                              [ 0.61, 0.99, 4.35],
+...                              [ 0.49, 1.62, 4.17],
+...                              ]]),
+...                dict(applies_to=['time'],
+...                     output_offset = [
+...                              [ -80.01, -114.59, -54.34],
+...                              [ -92.77, -110.87, -33.89],
+...                              [ -78.95, -116.99, -36.41],
+...                              [ -78.02, -118.9,  -33.61],
+...                              [ -77.86, -125.83, -21.66],
+...                              ])],
+...           )
+>>> np.array(hdr['axis_metadata'][0]['output_vector']).shape
+(1, 5, 3)
+>>> np.array(hdr['axis_metadata'][1]['output_vector']).shape
+(1, 5, 3)
+>>> np.array(hdr['axis_metadata'][2]['output_vector']).shape
+(1, 5, 3)
+>>> np.array(hdr['axis_metadata'][3]['output_offset']).shape
+(5, 3)
+
+.. include:: links_names.txt
