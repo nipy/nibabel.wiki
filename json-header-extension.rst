@@ -41,9 +41,9 @@ See also
 The header must contain the header version
 ******************************************
 
->>> hdr = dict(nipy_hdr_version='1.0')
+>>> hdr = dict(nipy_header_version='1.0')
 
-We chose the name "nipy_hdr_version" in the hope that this would not often occur
+We chose the name "nipy_header_version" in the hope that this would not often occur
 in an unrelated JSON file.
 
 * First version will be "1.0".
@@ -56,7 +56,7 @@ in an unrelated JSON file.
   format within major version number should allow older readers of that major
   version to read the header correctly, but can expand on the information in the
   header, so that older readers can safely ignore new information in the header.
-* All fields other than ``nipy_hdr_version`` are optional.  ``hdr`` above is
+* All fields other than ``nipy_header_version`` are optional.  ``hdr`` above is
   therefore the minimal valid header.
 
 *****************************************************
@@ -67,7 +67,7 @@ The base level header will usually also have image metadata fields giving
 information about the whole image. A field is an "image metadata field" if it is
 defined at the top level of the header.  For example:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            Manufacturer="SIEMENS")
 
 All image metadata fields are optional.
@@ -81,16 +81,16 @@ Keys beginning with "extended" will be read and written, but not further
 processed by a header reader / writer.  If you want to put extra fields into the
 header that are outside this standard you could use a dict / object of form:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            extended=dict(my_field1=0.1, my_field2='a string'))
 
 or:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            extended_mysoft=dict(mysoft_one='expensive', mysoft_two=1000))
 
 Values for DICOM IM keys are constrained by the DICOM standard.  This standard
-constrains values for ("nipy_hdr_version", "axis_names", "axis_metadata").
+constrains values for ("nipy_header_version", "axis_names", "axis_metadata").
 Other values have no constraint.
 
 Questions:
@@ -129,7 +129,7 @@ The header will usually contain axis names
 ``axis_names`` is a list of strings corresponding to the axes of the image data
 to which the header refers.
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names=["frequency", "phase", "slice", "time"])
 
 The names must be valid Python identifiers (should not begin with a digit, nor
@@ -180,7 +180,7 @@ An axis metadata element must contain a field ``applies_to``, with a value that
 is a list that contains one or more values from ``axis_names``.  From the above
 example, the following would be valid axis metadata elements:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency", "phase", "slice", "time"],
 ...            axis_metadata = [
 ...                dict(applies_to = ['time']),
@@ -379,7 +379,7 @@ applies to an axis with meaning "volume".  For example:
 This might also help for the situation where there is more than one frequency
 axis:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency1", "frequency2", "slice", "time"],
 ...            axis_metadata = [
 ...                dict(applies_to = ["frequency1"],
@@ -394,7 +394,7 @@ axis:
 
 We can also check that space axes really are space axes:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency", "phase", "slice", "time"],
 ...            axis_metadata = [
 ...                dict(applies_to = ["frequency"],
@@ -468,7 +468,7 @@ Another option would be to partially follow NRRD in giving the column
 vectors from the affine to the axis to which they apply, and split the
 translation into a separate offset vector:
 
->>> hdr = dict(nipy_hdr_version='1.0',
+>>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency", "phase", "slice", "time"],
 ...            axis_metadata = [
 ...                dict(applies_to=['frequency', 'time'],
