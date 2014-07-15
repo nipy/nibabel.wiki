@@ -101,7 +101,8 @@ Questions:
 * How should we relate the DICOM standard values to JSON?  For example, how
   should we store dates and times?  One option would be to use the new DICOM
   JSON encoding for DICOM values, but omitting the tag and value
-  representation (VR).  For example, the DICOM JSON spec has::
+  representation (VR).  For example, the `DICOM JSON spec
+  <ftp://medical.nema.org/medical/dicom/final/sup166_ft5.pdf>`_ has::
 
         "00080070": {
             "vr": "LO",
