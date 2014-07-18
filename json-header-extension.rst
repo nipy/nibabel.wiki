@@ -87,7 +87,7 @@ defined at the top level of the header.  For example:
 
 All image metadata fields are optional.
 
-As for all keys in this standard, IM keys are case sensitive.  IM keys that
+As for all keys in this standard, IM (Image Metadata) keys are case sensitive.  IM keys that
 begin with a capital letter must be from the DICOM data dictionary standard
 short names (DICOM keyword). Call these "DICOM IM keys".  This is to conform
 to the *simple DICOM* principle.
