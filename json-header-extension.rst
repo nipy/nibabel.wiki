@@ -234,7 +234,8 @@ apply to the Cartesian product of the image axis values.  For example, if the
 values of ``applies_to`` == ``['slice', 'time']``, and the slice and time axes
 in the array are lengths (6, 10) respectively, then the values apply to all
 combinations of the 6 possible values for slice indices and the 10 possible
-values for the time indices.  The axis metadata values in this case can be:
+values for the time indices (ie apply to all 6x10=60 values).  The axis metadata 
+values in this case can be:
 
 * a scalar. The value applies to every combination of (slice, time)
 * an array of shape (S, T) (where S is the length of the slice axis and T is the
