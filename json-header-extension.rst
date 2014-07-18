@@ -35,7 +35,7 @@ principle.
 See also
 ********
 
-* `NRRD_ format. <http://teem.sourceforge.net/nrrd/format.html>`
+* `NRRD_ format. <http://teem.sourceforge.net/nrrd/format.html>`_
 * `JSON-LD <http://json-ld.org/>`_ - provides a way of using json that can be mapped into the Resource Description Framework (RDF). It is highly recommended to take a look at the `RDF Primer <http://www.w3.org/TR/rdf11-primer/>`_ to get a sense of why we might want to use JSON-LD/RDF, but essentially it boils down to a couple points:
     
   * JSON keys are turned into URIs
