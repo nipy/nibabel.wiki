@@ -39,7 +39,7 @@ See also
 * `JSON-LD <http://json-ld.org/>`_ - provides a way of using json that can be mapped into the Resource Description Framework (RDF). It is highly recommended to take a look at the `RDF Primer <http://www.w3.org/TR/rdf11-primer/>`_ to get a sense of why we might want to use JSON-LD/RDF, but essentially it boils down to a couple points:
     
   * JSON keys are turned into URIs
-  * URIs can dereference to a Web URL with additional documentation, such as a definition, a pretty label (e.g., ``nipy_hdr_version`` has_label ``"NIPY Header Version"``), etc.
+  * URIs can dereference to a Web URL with additional documentation, such as a definition, a pretty label (e.g., ``nipy_header_version`` has_label ``"NIPY Header Version"``), etc.
   * The URI link to documentation makes the meaning of your JSON keys explicit, in a machine readable way (i.e., the json key becomes a "resource" on the Web that avoids name clashes)
   * JSON-LD/RDF has a full query language called `SPARQL <http://www.w3.org/TR/sparql11-query/>`_ and a python library called `RDFLib <https://rdflib.readthedocs.org/en/latest/>`_ that acts as a parser, serializer, database, and query engine.
   * In the example below, the ``@context`` section provides the namespace prefix ``dcm`` as a placeholder for the URL ``http://neurolex.org/wiki/Category:``, thus ``dcm:Echo_Time`` dereferences to http://neurolex.org/wiki/Category:Echo_Time where additional documentation is provided::
