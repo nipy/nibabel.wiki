@@ -12,7 +12,7 @@ In what follows, I will build dicts and lists corresponding to the objects and
 arrays of the JSON header. In each case, the ``json.dumps`` of the given Python
 object gives the corresponding JSON string.
 
-I'll use the term *field* to refer to a key, value pair from a Python dict /
+I'll use the term *field* to refer to a (key, value) pair from a Python dict /
 JSON object.
 
 ******************
