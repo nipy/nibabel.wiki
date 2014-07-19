@@ -4,15 +4,15 @@ The first objective of this proposal is to add support to other streamlines form
 
 ## Motivation
 
-There are a couple of different formats for saving streamlines to a file. Currently, NiBabel only support one of them: [TRK](http://www.trackvis.org/docs/?subsect=fileformat) from [Trackvis](http://www.trackvis.org/). NiBabel could greatly benefit from supporting other formats: [TCK](http://www.brain.org.au/software/mrtrix/appendix/mrtrix.html#tracks) ([MRtrix](http://www.brain.org.au/software/mrtrix/)), [VTK](http://www.vtk.org/VTK/img/file-formats.pdf) ([Camino](http://cmic.cs.ucl.ac.uk/camino/), [MITK](http://www.mitk.org/)) and more. Moreover, being able to move from one format to another would be convenient. To ease the conversion, general formats from which inherit and common header fields would be necessary, similar to what NiBabel already has for neuroimages.
+There are a couple of different formats for saving streamlines to a file. Currently, NiBabel only support one of them: [TRK](http://www.trackvis.org/docs/?subsect=fileformat) from [Trackvis](http://www.trackvis.org/). NiBabel could greatly benefit from supporting other formats: [TCK](http://www.brain.org.au/software/mrtrix/appendix/mrtrix.html#tracks) ([MRtrix](http://www.brain.org.au/software/mrtrix/)), [VTK](http://www.vtk.org/VTK/img/file-formats.pdf) ([Camino](http://cmic.cs.ucl.ac.uk/camino/), [MITK](http://www.mitk.org/)) and more. Moreover, being able to move from one format to another would be convenient. To ease the conversion process, a generic format from which to inherit and some common header fields would be necessary. This is similar to what NiBabel already has for neuroimages.
 
 After implementing this proposal, users could load and use streamlines file like this:
 
     >>> import nibabel as nib
     >>> f = nib.streamlines.load('my_trk.trk', lazy_load=False)
     >>> type(f)
-    nibabel.streamlines.trk.TrkFile
-    >>> f.get_streamlines()
+    nibabel.streamlines.base_format.Streamlines
+    >>> f.points
     [array([ [1, 1, 1],
              [2, 2, 2],
              [3, 3, 3] ]),
@@ -21,8 +21,8 @@ After implementing this proposal, users could load and use streamlines file like
     >>> nib.streamlines.convert('my_trk.trk', 'my_tck.tck')
     >>> f2 = nib.streamlines.load('my_trk.tck', lazy_load=False)
     >>> type(f2)
-    nibabel.streamlines.tck.TckFile
-    >>> f2.get_streamlines()
+    nibabel.streamlines.base_format.Streamlines
+    >>> f2.points
     [array([ [1, 1, 1],
              [2, 2, 2],
              [3, 3, 3] ]),
@@ -32,72 +32,69 @@ After implementing this proposal, users could load and use streamlines file like
 Of course, similar functions will be available for 'scalars' (per point) and 'properties' (per streamline) as defined in the TrackVis format. A simple example to save three streamlines with no scalars nor properties would look like this:
 
     >>> import nibabel as nib
-    >>> streamlines = [np.arange(1*3).reshape((1,3)),
-                       np.arange(2*3).reshape((2,3)),
-                       np.arange(5*3).reshape((5,3))]
-    >>> data = nib.streamlines.create(streamlines, scalars=None, properties=None)
-    >>> nib.streamlines.save(data, 'data1.trk', hdr=None) # Default TRK header will be used.
+    >>> points = [np.arange(1*3).reshape((1,3)),
+                  np.arange(2*3).reshape((2,3)),
+                  np.arange(5*3).reshape((5,3))]
+    >>> streamlines = nib.streamlines.Streamlines(points)
+    >>> nib.streamlines.save(streamlines, 'data1.trk')  # Default TRK header is used but updated with streamlines information.
 
     >>> FA = nib.load('FA.nii')
-    >>> nib.streamlines.save(data, 'data2.trk', hdr=FA) # Uses information of the FA to create a TRK header.
+    >>> streamlines.header = nib.streamlines.header.from_nifti(FA)  # Uses information of the FA to create an header.
+    >>> nib.streamlines.save(streamlines, 'data2.trk')  # Streamlines' header is used but also updated with streamlines information.
 
     >>> from nib.streamlines.header import VOXEL_ORDER, VOXEL_SIZES
-    >>> hdr = nib.streamlines.trk.get_header()
+    >>> hdr = nib.streamlines.TrkFile.get_empty_header()  # Default TRK header
     >>> hdr[VOXEL_ORDER] = "LAS"
-    >>> hdr[VOXEL_SIZES] = (2,2,2)
-    >>> nib.streamlines.save(data, 'data3.trk', hdr=hdr) # Uses hdr to create a TRK header.
+    >>> hdr[VOXEL_SIZES] = (2, 2, 2)
+    >>> streamlines.header = hdr
+    >>> nib.streamlines.save(streamlines, 'data3.trk')  # Uses hdr to create a TRK header.
 
 ## Overview
-All code related to managing streamlines should be kept in a separate folder: ``nibabel.streamlines``. A first file, ``streamline_format.py``, would contain base classes acting as general interfaces from which new streamlines format will inherit. The general class ``StreamlineFile`` would look like this:
+All code related to managing streamlines should be kept in a separate folder: ``nibabel.streamlines``. A first file, ``base_format.py``, would contain base classes acting as general interfaces from which new streamlines file format will inherit.
 
-    class StreamlineFile:
-        @staticmethod
-        def get_magic_number():
-            raise NotImplementedError()
+Streamlines would be represented by its own class ``Streamlines`` which will have three main properties: ``points``, ``scalars`` and ``properties``. Streamlines objects can be iterate over producing tuple of ``points``, ``scalars`` and ``properties`` for each streamline.
 
-        @staticmethod
-        def is_correct_format(filename):
-            raise NotImplementedError()
+The generic class ``StreamlinesFile`` would look like this:
 
-        def get_header(self):
-            raise NotImplementedError()
-
-        def get_streamlines(self):
-            raise NotImplementedError()
-
-        def get_scalars(self):
-            raise NotImplementedError()
-
-        def get_properties(self):
+    class StreamlinesFile:
+        @classmethod
+        def get_magic_number(cls):
             raise NotImplementedError()
 
         @classmethod
-        def load(cls, filename, lazy_load=True):
+        def is_correct_format(cls, fileobj):
             raise NotImplementedError()
 
-        def save(self, filename):
+        @classmethod
+        def get_empty_header(cls):
             raise NotImplementedError()
 
-        def __iter__(self):
+        @classmethod
+        def load(cls, fileobj, lazy_load=True):
+            raise NotImplementedError()
+
+        @classmethod
+        def save(cls, streamlines, fileobj):
+            raise NotImplementedError()
+
+        @staticmethod
+        def pretty_print(streamlines):
             raise NotImplementedError()
 
 When inheriting from a base class, a specific streamline format class should know how to do its i/o, in particular how to iterate through the streamlines without loading the whole file into memory.
 
-Once, the right interface is in place, the conversion part should be quite easy. Moreover, the conversion could be done without loading the input file entirely into memory thanks to generators. Actually, the convert version should looks like this::
+Once, the right interface is in place, the conversion part should be quite easy. Moreover, the conversion could be done without loading the input file entirely into memory thanks to generators. Actually, the convert function should looks like this::
 
     def convert(in_fileobj, out_filename):
-        in_fileobj = nib.streamlines.load(in_fileobj, lazy_load=True)
-        out_format = nib.streamlines.guess_format(out_filename)
+        # Loading part
+        streamlines_file = detect_format(in_fileobj)
+        streamlines = streamlines_file.load(in_fileobj, lazy_load=True)
 
-        hdr = in_fileobj.get_header()
-        streamlines = in_fileobj.get_streamlines()
-        scalars = in_fileobj.get_scalars()
-        properties = in_fileobj.get_properties()
+        # Saving part
+        streamlines_file = detect_format(out_filename)
+        streamlines_file.save(streamlines, out_filename)
 
-        out_fileobj = out_format(hdr, streamlines, scalars, properties)
-        nib.streamlines.save(out_fileobj, out_filename)
-
-Of course, this implies some sort of general header compatible with every format.
+Of course, this implies some sort of general header compatibility between every format.
 
 
 ## Issues
