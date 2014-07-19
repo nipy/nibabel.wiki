@@ -36,13 +36,28 @@ See also
 ********
 
 * `NRRD_ format. <http://teem.sourceforge.net/nrrd/format.html>`_
-* `JSON-LD <http://json-ld.org/>`_ - provides a way of using json that can be mapped into the Resource Description Framework (RDF). It is highly recommended to take a look at the `RDF Primer <http://www.w3.org/TR/rdf11-primer/>`_ to get a sense of why we might want to use JSON-LD/RDF, but essentially it boils down to a couple points:
-    
+* `JSON-LD <http://json-ld.org/>`_ - provides a way of using json that can be
+  mapped into the Resource Description Framework (RDF). It is highly
+  recommended to take a look at the `RDF Primer
+  <http://www.w3.org/TR/rdf11-primer/>`_ to get a sense of why we might want
+  to use JSON-LD/RDF, but essentially it boils down to a couple points:
+
   * JSON keys are turned into URIs
-  * URIs can dereference to a Web URL with additional documentation, such as a definition, a pretty label (e.g., ``nipy_header_version`` has_label ``"NIPY Header Version"``), etc.
-  * The URI link to documentation makes the meaning of your JSON keys explicit, in a machine readable way (i.e., the json key becomes a "resource" on the Web that avoids name clashes)
-  * JSON-LD/RDF has a full query language called `SPARQL <http://www.w3.org/TR/sparql11-query/>`_ and a python library called `RDFLib <https://rdflib.readthedocs.org/en/latest/>`_ that acts as a parser, serializer, database, and query engine.
-  * In the example below, the ``@context`` section provides the namespace prefix ``dcm`` as a placeholder for the URL ``http://neurolex.org/wiki/Category:``, thus ``dcm:Echo_Time`` dereferences to http://neurolex.org/wiki/Category:Echo_Time where additional documentation is provided::
+  * URIs can dereference to a Web URL with additional documentation, such as a
+    definition, a pretty label (e.g., ``nipy_header_version`` has_label
+    ``"NIPY Header Version"``), etc.
+  * The URI link to documentation makes the meaning of your JSON keys
+    explicit, in a machine readable way (i.e., the json key becomes a
+    "resource" on the Web that avoids name clashes)
+  * JSON-LD/RDF has a full query language called `SPARQL
+    <http://www.w3.org/TR/sparql11-query/>`_ and a python library called
+    `RDFLib <https://rdflib.readthedocs.org/en/latest/>`_ that acts as a
+    parser, serializer, database, and query engine.
+  * In the example below, the ``@context`` section provides the namespace
+    prefix ``dcm`` as a placeholder for the URL
+    ``http://neurolex.org/wiki/Category:``, thus ``dcm:Echo_Time``
+    dereferences to http://neurolex.org/wiki/Category:Echo_Time where
+    additional documentation is provided::
 
         {
           "@context": {
@@ -58,8 +73,8 @@ The header must contain the header version
 
 >>> hdr = dict(nipy_header_version='1.0')
 
-We chose the name "nipy_header_version" in the hope that this would not often occur
-in an unrelated JSON file.
+We chose the name "nipy_header_version" in the hope that this would not often
+occur in an unrelated JSON file.
 
 * First version will be "1.0".
 * Versioning will use Semantic Versioning of form ``major.minor[.pico[-extra]]``
@@ -170,9 +185,10 @@ array, the distance in memory between ``img[0, 0, 0, 0]`` and ``img[1, 0, 0,
 to the first, second, third and fourth axes respectively. In the example above,
 "frequency" is the first axis and "time" is the last.
 
-``axis_names`` is optional iff ``axis_metadata`` is empty or absent.  Otherwise,
-the ``set()`` of ``axis_names`` must be a superset of the union of all axis
-names specified in the ``applies_to`` fields of ``axis_metadata`` elements.
+``axis_names`` is optional only if ``axis_metadata`` is empty or absent.
+Otherwise, the ``set()`` of ``axis_names`` must be a superset of the union of
+all axis names specified in the ``applies_to`` fields of ``axis_metadata``
+elements.
 
 *******************************************
 The header will often contain axis metadata
