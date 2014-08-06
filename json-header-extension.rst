@@ -538,43 +538,46 @@ is the same general idea as the `q_vector` field:
 ...                              [[   2.95,   -0.44,    0.49,  -77.86],
 ...                               [   0.3 ,    2.78,    1.62, -125.83],
 ...                               [  -0.46,   -1.03,    4.17,  -21.66]]]))
->>> np.array(element['multi_affine']['array').shape
+>>> np.array(element['multi_affine']['array']).shape
 (5, 3, 4)
 
 Another option would be to partially follow NRRD in giving the column
 vectors from the affine to the axis to which they apply, and split the
 translation into a separate offset vector:
 
-.. note:: Need to finish editing multi_affine spec
-
-
 >>> hdr = dict(nipy_header_version='1.0',
-...            axis_names = ["frequency", "phase", "slice", "time"],
+...            axis_names = ["time"],
 ...            axis_metadata = [
-...                dict(applies_to=['frequency', 'time'],
-...                     output_vector = [[
-...                              [ 2.86, 0.71, -0.54],
-...                              [ 2.87, 0.31, -0.82],
-...                              [ 2.97, 0.33, -0.29],
-...                              [ 2.93, 0.4 , -0.5 ],
-...                              [ 2.95, 0.3 , -0.46],
-...                              ]]),
-...                dict(applies_to=['phase', 'time'],
-...                     output_vector = [[
-...                              [ -0.7 , 2.91,  0.13],
-...                              [ -0.38, 2.97, -0.2 ],
-...                              [ -0.39, 2.9 , -0.68],
-...                              [ -0.5 , 2.9 , -0.59],
-...                              [ -0.44, 2.78, -1.03],
-...                              ]]),
-...                dict(applies_to=['slice', 'time'],
-...                     output_vector = [[
-...                              [ 0.83, 0.01, 4.42],
-...                              [ 1.19, 0.45, 4.32],
-...                              [ 0.31, 1.06, 4.36],
-...                              [ 0.61, 0.99, 4.35],
-...                              [ 0.49, 1.62, 4.17],
-...                              ]]),
+...                dict(applies_to=['time'],
+...                     output_vector=dict(
+...                        spatial_axis = ['frequency'],
+...                        array = [
+...                                 [ 2.86, 0.71, -0.54],
+...                                 [ 2.87, 0.31, -0.82],
+...                                 [ 2.97, 0.33, -0.29],
+...                                 [ 2.93, 0.4 , -0.5 ],
+...                                 [ 2.95, 0.3 , -0.46],
+...                                 ])),
+...                dict(applies_to=['time'],
+...                     output_vector=dict(
+...                        spatial_axis = ['phase'],
+...                        array = [
+...                                 [ -0.7 , 2.91,  0.13],
+...                                 [ -0.38, 2.97, -0.2 ],
+...                                 [ -0.39, 2.9 , -0.68],
+...                                 [ -0.5 , 2.9 , -0.59],
+...                                 [ -0.44, 2.78, -1.03],
+...                                 ])),
+...                dict(applies_to=['time'],
+...                     output_vector = dict(
+...                        spatial_axis = ['slice'],
+...                        array = [
+...                                 [ 0.83, 0.01, 4.42],
+...                                 [ 1.19, 0.45, 4.32],
+...                                 [ 0.31, 1.06, 4.36],
+...                                 [ 0.61, 0.99, 4.35],
+...                                 [ 0.49, 1.62, 4.17],
+...                                 ])),
 ...                dict(applies_to=['time'],
 ...                     output_offset = [
 ...                              [ -80.01, -114.59, -54.34],
@@ -584,12 +587,12 @@ translation into a separate offset vector:
 ...                              [ -77.86, -125.83, -21.66],
 ...                              ])],
 ...           )
->>> np.array(hdr['axis_metadata'][0]['output_vector']).shape
-(1, 5, 3)
->>> np.array(hdr['axis_metadata'][1]['output_vector']).shape
-(1, 5, 3)
->>> np.array(hdr['axis_metadata'][2]['output_vector']).shape
-(1, 5, 3)
+>>> np.array(hdr['axis_metadata'][0]['output_vector']['array']).shape
+(5, 3)
+>>> np.array(hdr['axis_metadata'][1]['output_vector']['array']).shape
+(5, 3)
+>>> np.array(hdr['axis_metadata'][2]['output_vector']['array']).shape
+(5, 3)
 >>> np.array(hdr['axis_metadata'][3]['output_offset']).shape
 (5, 3)
 
