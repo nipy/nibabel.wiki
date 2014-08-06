@@ -419,13 +419,13 @@ When `acquisition_times`` applies to both a slice and a volume axis, it is a
 list of times of acquisition of each slice in each volume in milliseconds
 relative to the beginning of the acquisition of the run.
 
-...                dict(applies_to=['slice', 'time'],
-...                     acquisition_times = [[0, 100, 200],
-...                                          [10, 110, 210],
-...                                          [20, 120, 220],
-...                                          [30, 130, 230],
-...                                          [40, 140, 240]]
-...                )
+>>> element = dict(applies_to=['slice', 'time'],
+...                acquisition_times = [[0, 100, 200],
+...                                     [10, 110, 210],
+...                                     [20, 120, 220],
+...                                     [30, 130, 230],
+...                                     [40, 140, 240]]
+...           )
 
 This meaning becomes invalid on non-zero values for ``slice_code`` or
 ``toffset`` in th C-struct.
