@@ -31,6 +31,16 @@ The JSON header should make sense as a key, value pair store for DICOM
 fields using a standard way of selecting DICOM fields -- the *simple DICOM*
 principle.
 
+The NIfTI image also contains the standard image metadata in the NIfTI header
+C-struct (the standard NIfTI header).  Nibabel and Nipy will write JSON
+headers correctly, and so the information in the NIfTI C-struct should always
+match the information in the JSON header.  Other software may write the JSON
+incorrectly, or copy the JSON header into another image to which it may not
+apply, but other software should always set the C-struct correctly. For that
+reason the C-struct always overrides the JSON header, unless the C-struct has
+values implying "not-set" or "don't know".  This is the *C-struct primacy*
+principle.
+
 ********
 See also
 ********
@@ -220,10 +230,25 @@ example, the following would be valid axis metadata elements:
 ...                dict(applies_to = ['slice', 'time']),
 ...            ])
 
-The elements will usually also have axis metadata fields.  For example:
+.. note::
 
->>> element = dict(applies_to=['time'],
-...                TimeSliceVector=[0, 2, 4])
+    The ``applies_to`` field plays the role of a dictionary key for each axis
+    metadata element, where the rest of the fields in the element are a dict
+    giving the value.  For example, in Python (but not in JSON, we could
+    represent the above as::
+
+    >>> hdr = dict(nipy_header_version='1.0',
+    ...            axis_names = ["frequency", "phase", "slice", "time"],
+    ...            axis_metadata = {
+    ...                'time': {},
+    ...                'slice': {},
+    ...                ('slice', 'time'): {},
+    ...            ])
+
+    We can't do this in JSON because all object fields must be strings, so we
+    cannot represent the key ``('slice', 'time')`` directly. The
+    ``applies_to`` field allows us to do that in JSON.  See below for why we
+    might want to specify more than one axis.
 
 As for image metadata keys, keys that begin with a capital letter are DICOM
 standard keywords.
@@ -237,10 +262,9 @@ In this case, axis metadata values may be:
 * a vector of length N (where N is the length of the corresponding image axis).
   Value $v_i$ in the vector $v$ corresponds to the image slice at point $i$ on
   the corresponding axis.
-* an array of shape (N, ...) or (1, ...) where "..." can be any further shape.
-  The (N, ...) case gives N vectors or arrays with one (vector, array)
-  corresponding to each point in the image axis, The (1, ...) case gives a
-  single vector or array corresponding to every point on the image axis.
+* an array of shape (N, ...) where "..." can be any further shape.  The (N,
+  ...) array gives N vectors or arrays with one (vector, array) corresponding
+  to each point in the image axis.
 
 More than one axis name for ``applies_to`` specifies that any values in the
 element apply to the combination of the given axes.
@@ -257,19 +281,9 @@ values in this case can be:
 * an array of shape (S, T) (where S is the length of the slice axis and T is the
   length of the time axis).  Value $a_{i,j}$ in the array $a$ corresponds to the
   image slice at point $i$ on the slice axis and $j$ on the time axis.
-* an array of shape (S, T, ...) or (1, 1, ...) where "..." can be any further
+* an array of shape (S, T, ...) where "..." can be any further
   shape.  The (S, T, ...) case gives N vectors or arrays with one vector /
   array corresponding to each combination of slice, time points in the image,
-  The (1, 1, ...) case gives a single vector / array corresponding to every
-  (slice, time) point in the image.
-* In the spirit of numpy array broadcasting, we also allow a value array for
-  (slice, time) to be of shape (S, 1, ...) or (1, T, ...) where the arrays give
-  (respectively): one vector / array for each point of the slice axis, but
-  applying to every value of the time axis, or; one vector / array for each
-  point of the time axis but applying to every point of the slice axis.  Of
-  course these may better go as axis metadata for the slice and time axes
-  respectively. See :ref:`q_vector` for an example where this kind of
-  specification can be useful.
 
 In general, for a given value ``applies_to``, we can take the corresponding axis
 lengths:
@@ -286,19 +300,9 @@ The axis metadata value can therefore be of shape:
 
 * () (a scalar) (a scalar value for every combination of points)
 * ``axis_lengths`` (a scalar value for each combination of points)
-* ``[1 for i in axis_lengths] + any_other_list`` (a single array or vector for
-  every combination of points, where the shape of the array or vector is given
-  by ``any_other_list``)
 * ``axis_lengths + any_other_list`` (an array or vector corresponding to each
   combination of points, where the shape of the array or vector is given by
   ``any_other_list``)
-* ``axis_lengths_or_1 + any_other_list`` -- where ``axis_lengths_or_1`` is a
-  vector that, at each position ``i``, contains either 1 or ``axis_length[i]``.
-  The array or vector implied by the ``any_other_list`` indices applies to every
-  point where ``axis_lengths_or_1[i] == 1`` for axis ``i``, and each point along
-  axis ``i`` where ``axis_lengths_or_1[i] == axis_lengths[i]``. Obviously the
-  case of ``[1 for i in axis_lengths] + any_other_list`` is a specific case in
-  this category.
 
 .. _q_vector:
 
@@ -308,31 +312,36 @@ The ``q_vector`` axis metadata field
 We define an axis metadata field ``q_vector`` which gives the q vector
 corresponding to the diffusion gradients applied.
 
-The ``q_vector`` should apply to (``applies_to``) four axes, of which three are
-the 3D spatial dimensions, and the fourth corresponds to image volume.
+The ``q_vector`` should apply to (``applies_to``) one axis corresponds to the
+image volume axis.   The ``q_vector`` is a dict / object with two fields,
+``spatial_axes`` and ``array``.
+
+If there are T volumes then the array will be of shape (T, 3).  One row from
+this array corresponds to the direction of the diffusion gradient with axes
+oriented to the three spatial axes of the data.  To preserve the *axis
+transpose* principle, the ``spatial_axes`` field value is a list of the
+spatial image axes to which the first, second and third column of the
+``array`` refer.
 
 For example:
 
 >>> import numpy as np
->>> element = dict(applies_to=['frequency', 'phase', 'slice', 'time'],
-...                q_vector = [[[[
-...                              [0, 0, 0],
-...                              [1000, 0, 0],
-...                              [0, 1000, 0],
-...                              [0, 0, 1000],
-...                              [0, 0, 0],
-...                              [1000, 0, 0],
-...                              [0, 1000, 0],
-...                              [0, 0, 1000],
-...                              [0, 0, 0],
-...                              [1000, 0, 0]
-...                            ]]]])
->>> np.array(element['q_vector']).shape
-(1, 1, 1, 10, 3)
-
-We specify the spatial axes in ``applies_to`` because of the *axis transpose*
-principle -- we need to know which axes the vector directions correspond to, to
-be robust to the case of an image transpose.
+>>> element = dict(applies_to=['time'],
+...                q_vector = dict(
+...                   spatial_axes = ['frequency', 'phase', 'slice'],
+...                   array = [[0, 0, 0],
+...                            [1000, 0, 0],
+...                            [0, 1000, 0],
+...                            [0, 0, 1000],
+...                            [0, 0, 0],
+...                            [1000, 0, 0],
+...                            [0, 1000, 0],
+...                            [0, 0, 1000],
+...                            [0, 0, 0],
+...                            [1000, 0, 0]
+...                           ]))
+>>> np.array(element['q_vector']['array']).shape
+(10, 3)
 
 An individual (3,) vector is the unit vector expressing the direction of the
 gradient, multiplied by the scalar b value of the gradient. In the example,
@@ -346,33 +355,48 @@ The first value corresponds to the direction along the first named image axis
 Note that the ``q_vector`` is always specified in the axes of the image. This is
 the same convention as FSL uses for its ``bvals`` and ``bvecs`` files.
 
-``slice_acquisition_times`` field
-=================================
+``acquisition_times`` field
+===========================
 
-This gives a list of times of acquisition of each slice in milliseconds relative
-to the beginning of the volume.
+This gives a list of times of acquisition of each spatial unit of data.
 
-Applies to an image axis representing slices.
+``acquisition_times`` can apply to (``applies_to``) slices or to volumes or to
+both.
+
+Units are milliseconds. Milliseconds is a reasonable choice for units because
+a Python integer can decode / encode any integer number in the JSON correctly,
+a signed 32-bit int can encode to around 6000 hours, and a 32-bit float can
+encode to 23 hours without loss of precision.
+
+``acqusition_times`` applying to slices
+=======================================
+
+If ``acqusition_times`` applies to an image axis representing slices, then the
+array should be of shape (S,) where S is the number of slices. Each value
+$a_i$ represents to time of acquisition of slice $i$, relative to the start of
+the volume, in milliseconds. For example, to specify an ascending sequential
+slice acquisition scheme:
+
+>>> element = dict(applies_to=['slice'],
+...                acquisition_times=[0, 20, 40, 60, 80, 100])
 
 We use "slice" as the axis name here, but any name is valid.
 
->>> element = dict(applies_to=['slice'],
-...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
-
 NIfTI 1 and 2 can encode some slice acquisition times using a somewhat
 complicated scheme, but they cannot - for example - encode multi-slice
-acquisitions, and NIfTI slice time encoding is rarely set.
+acquisitions, and NIfTI slice time encoding is rarely set.  According to the
+*C-struct primacy* principle, if the slice timing is set, it overrides this
+``acquisition_times`` field.  Slice timing is set in the C-struct if the
+`slice_code
+<http://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/slice_code.html>`_
+in the C-struct is other than 0 (=unknown).
 
-I propose that ``slice_acquisition_times`` always override the NIfTI
-specification when this value is specified in JSON.
+``acquisition_times`` applying to volumes
+=========================================
 
-``volume_acquisition_times`` field
-==================================
-
-This is a list of times of acquisition of each volume in milliseconds relative
-to the beginning of the acquisition of the run.
-
-The field applies to an image axis representing volumes.
+When `acquisition_times`` applies to a volume axis, it is a list of times of
+acquisition of each volume in milliseconds relative to the beginning of the
+acquisition of the run.
 
 These values can be useful for recording runs with missing or otherwise
 not-continuous time data.
@@ -380,12 +404,31 @@ not-continuous time data.
 We use "time" as the axis name, but any name is valid.
 
 >>> element = dict(applies_to=['time'],
-...                volume_acquisition_times=[0, 120, 240, 480, 600])
+...                acquisition_times=[0, 120, 240, 480, 600])
 
-Milliseconds is a reasonable choice for units because a Python integer can
-decode / encode any integer number in the JSON correctly, a signed 32-bit int
-can encode to around 6000 hours, and a 32-bit float can encode to 23 hours
-without loss of precision.
+The NIfTI C-struct can encode a non-zero start point for volumes, using the
+`toffset
+<http://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/toffset.html>`_
+field.  If this is not-zero, JSON acquisition times applying to volumes is
+ignored.  The C-struct ``slice_code`` field can have any value.
+
+``acquisition_times`` applying to slices and volumes
+====================================================
+
+When `acquisition_times`` applies to both a slice and a volume axis, it is a
+list of times of acquisition of each slice in each volume in milliseconds
+relative to the beginning of the acquisition of the run.
+
+...                dict(applies_to=['slice', 'time'],
+...                     acquisition_times = [[0, 100, 200],
+...                                          [10, 110, 210],
+...                                          [20, 120, 220],
+...                                          [30, 130, 230],
+...                                          [40, 140, 240]]
+...                )
+
+This meaning becomes invalid on non-zero values for ``slice_code`` or
+``toffset`` in th C-struct.
 
 ``axis_meanings`` field
 =======================
@@ -395,22 +438,22 @@ nice to check.  One way of doing this is:
 
 >>> element = dict(applies_to=['mytime'],
 ...                axis_meanings=["volume", "time"],
-...                volume_acquisition_times=[0, 120, 240, 480, 600])
+...                acquisition_times=[0, 120, 240, 480, 600])
 >>> element = dict(applies_to=['myslice'],
 ...                axis_meanings=["slice"],
-...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
+...                acquisition_times=[0, 20, 40, 60, 80, 100])
 
-In this case we can assert that ``slice_acquisition_times`` applies to an axis
-with meanings that include "slice" and that ``volume_acquisition_times``
-applies to an axis with meaning "volume".  For example:
+In this case we can assert that ``acquisition_times`` applies to an axis with
+meanings that include "slice" or that it applies to an axis with meaning
+"volume".  For example:
 
 >>> # Should raise an error on reading full JSON
 >>> element = dict(applies_to=['myslice'],
-...                axis_meanings=["volume"],
-...                slice_acquisition_times=[0, 20, 40, 60, 80, 100])
+...                axis_meanings=["frequency"],
+...                acquisition_times=[0, 20, 40, 60, 80, 100])
 
-This might also help for the situation where there is more than one frequency
-axis:
+Being able to specify meanings that apply to more than one axis might also
+help for the situation where there is more than one frequency axis:
 
 >>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency1", "frequency2", "slice", "time"],
@@ -438,17 +481,17 @@ We can also check that space axes really are space axes:
 ...                     axis_meanings = ["slice", "space"]),
 ...                dict(applies_to = ["time"],
 ...                     axis_meanings = ["time", "volume"]),
-...                dict(applies_to=["frequency", "phase", "slice", "time"],
-...                     q_vector = [[[[
-...                                   [0, 0, 0],
-...                                   [1000, 0, 0],
-...                     ]]]])
+...                dict(applies_to=["time"],
+...                     q_vector = dict(
+...                        space_axes = ["frequency", "phase", "slice"],
+...                        array = [[0, 0, 0],
+...                                 [1000, 0, 0]]))
 ...                ])
 
-For the ``q_vector`` field, we can check that all of the ``applies_to`` axes
-("frequency", "phase", "slice", "time").
+For the ``q_vector`` field, we can check that all of the ``space_axes`` axes
+("frequency", "phase", "slice") do in fact have meaning "space".
 
-``multi-affine`` field
+``multi_affine`` field
 ======================
 
 Use case
@@ -473,33 +516,37 @@ Implementation
 Assume the 4D volume has T time points (volumes).
 
 There are two ways we could implement the multi-affines. The first would be to
-have (1 x 1 x 1 x T x 3 x 4) array of affines, with one for each volume / time
-point.  This would use the same general idea as the `q_vector` field:
+have (T x 3 x 4) ``array`` of affines, with one for each volume / time point,
+and a ``spatial_axes`` field specifying the input axes for the affine.  This
+is the same general idea as the `q_vector` field:
 
->>> element = dict(applies_to=['frequency', 'phase', 'slice', 'time'],
-...                multi_affine = [[[[
-...                               [[   2.86,   -0.7 ,    0.83,  -80.01],
-...                                [   0.71,    2.91,    0.01, -114.59],
-...                                [  -0.54,    0.13,    4.42,  -54.34]],
-...                               [[   2.87,   -0.38,    1.19,  -92.77],
-...                                [   0.31,    2.97,    0.45, -110.87],
-...                                [  -0.82,   -0.2 ,    4.32,  -33.89]],
-...                               [[   2.97,   -0.39,    0.31,  -78.95],
-...                                [   0.33,    2.9 ,    1.06, -116.99],
-...                                [  -0.29,   -0.68,    4.36,  -36.41]],
-...                               [[   2.93,   -0.5 ,    0.61,  -78.02],
-...                                [   0.4 ,    2.9 ,    0.99, -118.9 ],
-...                                [  -0.5 ,   -0.59,    4.35,  -33.61]],
-...                               [[   2.95,   -0.44,    0.49,  -77.86],
-...                                [   0.3 ,    2.78,    1.62, -125.83],
-...                                [  -0.46,   -1.03,    4.17,  -21.66]]
-...                  ]]]])
->>> np.array(element['multi_affine']).shape
-(1, 1, 1, 5, 3, 4)
+>>> element = dict(applies_to=['time'],
+...                multi_affine = dict(
+...                    spatial_axes = ['frequency', 'phase', 'slice'],
+...                    array = [[[   2.86,   -0.7 ,    0.83,  -80.01],
+...                               [   0.71,    2.91,    0.01, -114.59],
+...                               [  -0.54,    0.13,    4.42,  -54.34]],
+...                              [[   2.87,   -0.38,    1.19,  -92.77],
+...                               [   0.31,    2.97,    0.45, -110.87],
+...                               [  -0.82,   -0.2 ,    4.32,  -33.89]],
+...                              [[   2.97,   -0.39,    0.31,  -78.95],
+...                               [   0.33,    2.9 ,    1.06, -116.99],
+...                               [  -0.29,   -0.68,    4.36,  -36.41]],
+...                              [[   2.93,   -0.5 ,    0.61,  -78.02],
+...                               [   0.4 ,    2.9 ,    0.99, -118.9 ],
+...                               [  -0.5 ,   -0.59,    4.35,  -33.61]],
+...                              [[   2.95,   -0.44,    0.49,  -77.86],
+...                               [   0.3 ,    2.78,    1.62, -125.83],
+...                               [  -0.46,   -1.03,    4.17,  -21.66]]]))
+>>> np.array(element['multi_affine']['array').shape
+(5, 3, 4)
 
 Another option would be to partially follow NRRD in giving the column
 vectors from the affine to the axis to which they apply, and split the
 translation into a separate offset vector:
+
+.. note:: Need to finish editing multi_affine spec
+
 
 >>> hdr = dict(nipy_header_version='1.0',
 ...            axis_names = ["frequency", "phase", "slice", "time"],
