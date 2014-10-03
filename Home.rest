@@ -11,6 +11,6 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 In parallel - there are some general discussions:
 
 * the nibabel image model in [[image_model]]
-* working out data packages in [[data packages]]
+* working out data packages in [[data_packages]]
 * NIfTI metadata extension [[NIfTI metadata extension]]
    * [[JSON header extension]]
