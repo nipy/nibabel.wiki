@@ -1,63 +1,225 @@
-#############
-Data packages
-#############
+########################################
+Installing, finding, using data packages
+########################################
 
-* Should not be in the code source repos;
-* Should be easily available for testing;
-* Should be optional for testing;
-* Should not be installed with the package.
+************
+Introduction
+************
 
-Here are some terms:
+We propose an API for installing data packages locally, so that libraries can
+find installed data packages.
+
+**********
+Background
+**********
+
+We often find that we would like to run code tests or examples against fairly
+large datasets.
+
+We can't save datasets in the code repository
+=============================================
+
+We can't usually put the datasets in the code repository because:
+
+* The datasets may be too large;
+* The dataset may be shared across projects, therefore requiring the datasets
+  go in both repositories, or that one project depends on the (development)
+  tree of the other;
+* The datasets may not be properly licensed, or have a license that is
+  incompatible with the source code.
+
+My own use case is that I need suites of example images in different image
+formats to test image loading in ``nibabel`` and ``nipy``. In particular, I
+need a library of DICOM images of different manufacturers and modalities to
+test DICOM image conversion.  These images will be too large for the code
+repository, and it may not be possible to release the images for public
+distribution.
+
+Datasets need to be versioned
+=============================
+
+The data needs to be versioned, because, as the code and examples evolve, the
+datasets may also evolve, usually adding more data, but maybe fixing broken
+data.
+
+The code test or example may therefore need to specify a minimum version of
+the data that is compatible with the test or example, maybe::
+
+    >>> from datatool import find_package
+    >>> templates = find_package('nipy-templates', version='>=0.3')
+
+We want to be able to keep a local copy of the data, because:
+
+* If the data is too large for the repository, it will also likely be too
+  large to do repeated downloads to a temporary directory;
+* In the spirit of distributed version control, we would like to be able to
+  work offline.
+
+There should be data package directories and data package containers
+====================================================================
+to 
+We would like an API that could do something like::
+
+    data-tool install nipy-templates>=0.3
+
+|--| such that we could run the code above (repeated here)::
+
+    >>> from datatool import find_package
+    >>> templates = find_package('nipy-templates', version='>=0.3')
+
+|--| and ``templates`` would be an object that knows where to find the data.
+
+The ``install`` facility could be a later addition.  For now we might be
+content to do something like::
+
+    curl -O http://an.example.org/data-packages/nipy-templates-0.3.zip
+    unzip nipy-templates-0.3.zip # to nipy-templates-0.3 directory
+    data-tool pkg-path add nipy-templates-0.3
+
+We might also want to have directories in which data package utilities expect
+to find data packages.  For example::
+
+    data-tool container-path add . # enclosing directory
+    curl -O http://an.example.org/data-packages/nipy-data-0.2.zip
+    unzip nipy-data-0.2.zip
+    curl -O http://an.example.org/data-packages/nipy-other-1.1.zip
+    unzip nipy-other-1.1.zip
+
+|--| where ``nipy-data-0.2`` and ``nipy-other-1.1`` would be found by a data
+package utility because their directories are a registered container path.
+
+Defining PACKAGE_PATH and CONTAINER_PATH
+========================================
 
 * PACKAGE_PATH |--| a directory containing a data package.  The directory will
-  contain a ``datapkg.json`` file (see below);
+  contain a ``datapackage.json`` file (see below);
 * CONTAINER_PATH |--| A path that contains directories that are PACKAGE_PATHs.
 
-*********************
-Making data available
-*********************
+There should be system and user data packages
+=============================================
 
-You might want to make a suite with git submodules containing the data
-packages you want::
+Imagine a code package ``my-code``.
 
-    mkdir nibabel-data
-    cd nibabel-data
+It could be installed by me, a user, in my home directories, or it could be
+installed by the system administrator, in the system directories, for all
+users.  I could have installed my own more recent copy on a system with
+``my-code`` installed system-wide.
+
+Imagine there are some tests and examples in ``my-code`` that require data,
+call this ``my-data``.
+
+If there is a system copy of ``my-code``, there may also be a system copy of
+``my-data``.  Even if I installed a user copy of ``my-code``, I will still
+hope to use the system ``my-data`` if it has a high enough version to support
+the new tests and examples.  If there is no system copy of ``my-data`` I will
+need to install ``my-data`` somewhere in my home space.
+
+If we have ``install``, then I might want to do::
+
+    data-tool install --user my-data
+
+or::
+
+    data-tool install --system my-data
+
+Similarly::
+
+    data-tool pkg-path add --user /path/to/data/my-data
+
+and::
+
+    data-tool container-path add --user /path/to/data
+
+We should be able to use data packages under version control
+============================================================
+
+We may well want to keep data packages under version control, perhaps using
+something like ``git annex``.
+
+The data will develop with the code using it, so it will be common for a
+developer to have the data packages checked out on their local machine.
+
+The data files are large enough that it would be wasteful of space and time to
+have to make local package archives and then install them, in order to use the
+local data package repository.
+
+Therefore we would like to be able to use the data package repository as a
+PACKAGE_PATH.  Something like::
+
+    git clone git://my-provider.org/my-data.git
+    data-tool pkg-path add $PWD/my-data
+
+In this case, we would like to be able to get the data package version from
+version control with tools like ``git describe``::
+
+    $ data-tool version my-data
+    0.3.0-23-g123bca0
+
+********
+Proposal
+********
+
+Datapackage format
+==================
+
+We can use the `OKFN data package`_ format:
+
+.. _OKFN data package: http://data.okfn.org/doc/data-package
+
+This is a very simple format that makes a data package from a directory
+containing a ``datapackage.json`` file of given format.
+
+The only absolute requirement for ``datapackage.json`` is that it should have
+a URL-usable name.
+
+See `datapackage`_ for Python code for working with data packages following
+this format.
+
+.. _datapackage: https://github.com/tryggvib/datapackage
+
+Example use |--| data suites
+============================
+
+We might want to make a suite containing a set of packages for a particular
+use such as testing with ``my-code``. Git submodules can help::
+
+    mkdir my-suite
+    cd my-suite
     git init
     git submodule add https://github.com/yarikoptic/nitest-balls1
     git submodule add https://github.com/yarikoptic/nitest-balls2
     git commit -m "Added some data packages"
+    cd ..
 
 Register by recording the enclosing path as a CONTAINER_PATH::
 
-    cd nibabel-data
-    nib-data container-path add .
+    data-tool container-path add my-suite
 
 or specify that the record should go in the ``user`` configuration (see
-below)::
+above)::
 
-    nib-data container-path add --user .
+    data-tool container-path add --user my-suite
 
 or in the ``system`` configuration (see below)::
 
-    nib-data container-path add --system .
+    data-tool container-path add --system .
 
 Unregister with::
 
-    nib-data container-path rm --user .
+    data-tool container-path rm --user .
 
 You can instead add the contained directories as PACKAGE_PATHs with::
 
-    nib-data pkg-path add nitests-balls1
-    nib-data pkg-path add nitests-balls2
+    data-tool pkg-path add nitests-balls1
+    data-tool pkg-path add nitests-balls2
 
-**********
 Using data
-**********
+==========
 
 For a package name ``nipy-templates``::
 
-    >>> from nibabel.data import get_package
-    >>> templates = get_package('nipy-templates')
+    >>> from datatool import find_package
+    >>> templates = find_package('nipy-templates')
     >>> templates.path
     '/usr/local/share/data/nipy-templates'
     >>> templates.version
@@ -65,39 +227,41 @@ For a package name ``nipy-templates``::
 
 You can also specify a version string::
 
-    >>> templates = get_package('nipy-templates', '>=0.3')
+    >>> templates = find_package('nipy-templates', '>=0.3')
 
-Without a version string, ``get_package`` returns the package with the
+Without a version string, ``find_package`` returns the package with the
 highest version.
 
 You can get a package path from the command line too::
 
-    nib-data pkg-path get nipy-templates>=0.3
+    data-tool pkg-path find nipy-templates>=0.3
 
-*********************
 Making a data package
-*********************
+=====================
 
 There is a utility to make data packages from files in a directory::
 
-    nib-data make-pkg .
+    data-tool make-pkg .
 
-This writes a default ``datapkg.json`` file (see below).
+This writes a default ``datapackage.json`` file (see below).
 
 A data package is a directory with a configuration file called
-``datapkg.json``.  This must specify package name::
+``datapackage.json``.  This must specify package name::
 
     {
-     "name" : "nipy-templates",
-     "version" : "0.1"
+        "name" : "nipy-templates",
+        "version" : "0.1"
      }
 
 It may also specify version::
 
     {
-     "name" : "nipy-templates",
-     "version" : "0.1"
+        "name" : "nipy-templates",
+        "version" : "0.1"
      }
+
+Data packages and version control
+=================================
 
 If there is no "version", or the version is ``null``, then the library should
 get this from version control of the package directory, or fail. So this::
@@ -107,8 +271,9 @@ get this from version control of the package directory, or fail. So this::
         "version" : null
     }
 
-would cause nibabel to try ``git describe`` in the first instance to get the
-package version.   If this fails, the package is not valid.
+would cause datatool to try ``git describe`` in the first instance to get the
+package version, then the equivalent ``hg`` command [#hg-describe]_.  If all
+of these fail, the package is not valid.
 
 Version comparisons use ``distutils.version.LooseVersion``::
 
@@ -116,7 +281,7 @@ Version comparisons use ``distutils.version.LooseVersion``::
     >>> LooseVersion('1.3.1') > LooseVersion('1.3.0-519-ga1b925f')
     True
 
-By default nibabel will strip an initial ``v`` before digits from the output
+By default datatool will strip an initial ``v`` before digits from the output
 of ``git describe`` |--| for example ``git describe`` output of ``v0.1`` will
 give version ``0.1``.
 
@@ -139,7 +304,7 @@ single group containing the version string, as in::
 
 This allows the package author to have their own preferred tag naming scheme.
 
-``datapkg.json`` can also give MD5 hashes for the files in the archive::
+``datapackage.json`` can also give MD5 hashes for the files in the archive::
 
     {
         "name" : "nipy-templates",
@@ -150,16 +315,18 @@ This allows the package author to have their own preferred tag naming scheme.
             }
     }
 
+This is an extension to the `OKFN data package`_ format.
+
 Paths are always in Unix (``/``) format, the data package application will
 adapt Unix paths when validating MD5 hashes on Windows.
 
 The ``verify`` command checks the MD5 sums if present::
 
-    nib-data verify nipy-templates
+    data-tool verify nipy-templates
 
 Or, from Python::
 
-    >>> templates = get_package('nipy-templates')
+    >>> templates = find_package('nipy-templates')
     >>> result, message = templates.verify()
 
 A data package will usually have both a Unix ``register`` executable and a
@@ -168,20 +335,19 @@ PACKAGE_PATH with a specified application configuration files (see below). For
 example, ``register`` might be::
 
     #!/bin/bash
-    nib-data pkg-path add $(dirname $BASH_SOURCE[0]) $@
+    data-tool pkg-path add $(dirname $BASH_SOURCE[0]) $@
 
-**************************
 Data configuration file(s)
-**************************
+==========================
 
 The default locations for configuration files are (in order of decreasing
 precedence):
 
-* Contents of file namd in ``NIPY_DATA_CONFIG`` environment variable;
-* Contents of ``data.json`` in ``$HOME/.nipy`` (more generally,
-  directory returned by ``nibabel.environment.get_nipy_user_dir()``);
-* Contents of ``data.json`` in ``/etc/nipy`` (more generally, directory
-  returned by ``nibabel.environment.get_nipy_system_dir()``).
+* Contents of file namd in ``DATATOOL_CONFIG`` environment variable;
+* Contents of ``data.json`` in ``$HOME/.datatool`` (more generally,
+  directory returned by ``datatool.environment.get_user_dir()``);
+* Contents of ``data.json`` in ``/etc/datatool`` (more generally, directory
+  returned by ``datatool.environment.get_system_dir()``).
 
 In general, values in files with higher precedence override values in files
 with lower precedence.
@@ -239,18 +405,23 @@ including them.
 Tilde ``~`` will be expanded to the path of the users home directory for
 all paths in the configuration file.
 
-*******************************
 Default package container paths
-*******************************
+===============================
 
 The default package container paths have the lowest precedence.  The default
 package container paths are:
 
-* ``$HOME/.nipy/data`` (more generally, ``data`` subdirectory of directory
-  returned by ``nibabel.environment.get_nipy_user_dir()``);
-* ``/usr/share/nipy/data`` and ``/usr/local/share/nipy/data`` (more generally,
-  ``data`` subdirectories of directories returned by
-  ``nibabel.environment.get_nipy_share_dirs()``).
+* ``$HOME/.datatool/data`` (more generally, ``data`` subdirectory of directory
+  returned by ``datatool.environment.get_user_dir()``);
+* ``/usr/share/datatool/data`` and ``/usr/local/share/datatool/data`` (more
+  generally, ``data`` subdirectories of directories returned by
+  ``datatool.environment.get_share_dirs()``).
+
+.. rubric:: Footnotes
+
+.. [#hg-describe] Apparently the ``hg`` equivalent of ``git describe`` is
+   something like ``hg log -r . --template
+   '{latesttag}-{latesttagdistance}-h{node|short}\n'``
 
 .. Substitutions
 .. |emdash| unicode:: U+02014
