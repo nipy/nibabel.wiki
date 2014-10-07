@@ -57,7 +57,7 @@ We want to be able to keep a local copy of the data, because:
 
 There should be data package directories and data package containers
 ====================================================================
-to 
+
 We would like an API that could do something like::
 
     data-tool install nipy-templates>=0.3
@@ -162,9 +162,11 @@ Proposal
 Datapackage format
 ==================
 
-We can use the `OKFN data package`_ format:
+We can use the `OKFN data package`_ format, defined in detail in the `data
+package spec`_.
 
 .. _OKFN data package: http://data.okfn.org/doc/data-package
+.. _data package spec: http://dataprotocols.org/data-packages/
 
 This is a very simple format that makes a data package from a directory
 containing a ``datapackage.json`` file of given format.
@@ -172,10 +174,10 @@ containing a ``datapackage.json`` file of given format.
 The only absolute requirement for ``datapackage.json`` is that it should have
 a URL-usable name.
 
-See `datapackage`_ for Python code for working with data packages following
-this format.
+See `Python datapackage`_ for Python code for working with data packages
+following this format.
 
-.. _datapackage: https://github.com/tryggvib/datapackage
+.. _Python datapackage: https://github.com/tryggvib/datapackage
 
 Example use |--| data suites
 ============================
@@ -294,6 +296,8 @@ If you want a more complicated rule relating ``git describe`` to version, use
         "vcs_version_regex" : "rel-(.*)"
     }
 
+``vcs_version_regex`` is an extension to the `data package spec`_.
+
 ``vcs_version_regex`` accepts the output of ``git describe`` and returns a
 single group containing the version string, as in::
 
@@ -308,17 +312,22 @@ This allows the package author to have their own preferred tag naming scheme.
 
     {
         "name" : "nipy-templates",
-        "version" : null,
-        "md5sums" : {
-            "mni/T1.img" : "1ea8f4f1e41bc17a94602e48141fdbc8",
-            "mni/T2.img" : "f41f2e1516d880547fbf7d6a83884f0d"
+        "resources" : [
+            {
+                "path" : "mni/T1.img",
+                "hash" : "1ea8f4f1e41bc17a94602e48141fdbc8"
+            },
+            {
+                "path" : "mni/T2.img",
+                "hash" : "f41f2e1516d880547fbf7d6a83884f0d"
             }
+        ]
     }
 
-This is an extension to the `OKFN data package`_ format.
+See the `data package spec`_ for more detail on specifying resources.
 
-Paths are always in Unix (``/``) format, the data package application will
-adapt Unix paths when validating MD5 hashes on Windows.
+Paths are always relative paths in Unix (``/``) format, the data package
+application will adapt Unix paths when validating MD5 hashes on Windows.
 
 The ``verify`` command checks the MD5 sums if present::
 
