@@ -2,6 +2,9 @@
 Installing, finding, using data packages
 ########################################
 
+See also discussion on Python `datapackage package issues
+<https://github.com/tryggvib/datapackage/issues/26>`_
+
 ************
 Introduction
 ************
