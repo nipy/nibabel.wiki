@@ -12,5 +12,6 @@ In parallel - there are some general discussions:
 
 * the nibabel image model in [[image_model]]
 * working out data packages in [[data_packages]]
+* a manifesto about when to use properties in [[property_manifesto]]
 * NIfTI metadata extension [[NIfTI metadata extension]]
    * [[JSON header extension]]
