@@ -69,7 +69,7 @@ Giving the following odd results::
     print(d.arg3) # 4 again
 
 This is a silly example, but I've written property setters that do
-fairly complex transformations in the 'set_...'  method, resulting in
+fairly complex transformations in the ``set_...``  method, resulting in
 oddnesses like the above.
 
 ##########
@@ -115,23 +115,23 @@ although on the surface that looks like an unlikely pattern in Python.
 PEP 8
 *****
 
-This is the property info in PEP 8::
+This is the property info in PEP 8:
 
-     - For simple public data attributes, it is best to expose just the
-        attribute name, without complicated accessor/mutator methods.  Keep in
-        mind that Python provides an easy path to future enhancement, should
-        you find that a simple data attribute needs to grow functional
-        behavior.  In that case, use properties to hide functional
-        implementation behind simple data attribute access syntax.
+    For simple public data attributes, it is best to expose just the attribute
+    name, without complicated accessor/mutator methods.  Keep in mind that
+    Python provides an easy path to future enhancement, should you find that a
+    simple data attribute needs to grow functional behavior.  In that case,
+    use properties to hide functional implementation behind simple data
+    attribute access syntax.
 
-        Note 1: Properties only work on new-style classes.
+    Note 1: Properties only work on new-style classes.
 
-        Note 2: Try to keep the functional behavior side-effect free, although
-        side-effects such as caching are generally fine.
+    Note 2: Try to keep the functional behavior side-effect free, although
+    side-effects such as caching are generally fine.
 
-        Note 3: Avoid using properties for computationally expensive
-        operations; the attribute notation makes the caller believe
-        that access is (relatively) cheap.
+    Note 3: Avoid using properties for computationally expensive operations;
+    the attribute notation makes the caller believe that access is
+    (relatively) cheap.
 
 
 .. _PEP 8: http://legacy.python.org/dev/peps/pep-0008
