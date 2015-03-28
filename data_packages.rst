@@ -356,9 +356,9 @@ The default locations for configuration files are (in order of decreasing
 precedence):
 
 * Contents of file namd in ``DATATOOL_CONFIG`` environment variable;
-* Contents of ``data.json`` in ``$HOME/.datatool`` (more generally,
+* Contents of ``datatool.ini`` in ``$HOME/.datatool`` (more generally,
   directory returned by ``datatool.environment.get_user_dir()``);
-* Contents of ``data.json`` in ``/etc/datatool`` (more generally, directory
+* Contents of ``datatool.ini`` in ``/etc/datatool`` (more generally, directory
   returned by ``datatool.environment.get_system_dir()``).
 
 In general, values in files with higher precedence override values in files
@@ -367,32 +367,25 @@ with lower precedence.
 If values are lists, files with higher precedence prepend values to the list,
 so the files with higher precedence put values earlier in the list.
 
-The configuration file can have fields ``data``, with optional subfields
+The configuration file can have section ``data``, with optional subfields
 ``package_containers`` and ``package_paths``::
 
-    {
-        "data" : {
-            "package_containers" : [
-                "/usr/local/share/nipy/dipy",
-                "/usr/share/nipy/dipy" ],
-            "package_paths" : [
-                "/usr/local/share/data/nipy-templates",
-                "/usr/local/share/data/nipy-data" ]
-            }
-    }
+    [data]
+    package_containers :
+        /usr/local/share/nipy/dipy
+        /usr/share/nipy/dipy
+    package_paths :
+        /usr/local/share/data/nipy-templates
+        /usr/local/share/data/nipy-data
 
 ``package_paths`` take precedence over paths found in ``package_containers``,
 but a path in a ``package_containers`` list, in a file with higher precedence,
 overrides ``package_paths`` in files with lower precedence.  So, assuming this
-is a file with lower precendence than the JSON above::
+is a file with lower precedence than the file above::
 
-    {
-        "data" : {
-            "package_paths" : [
-                "/usr/share/dipy/nipy-dicom"
-                ]
-            }
-    }
+    [data]
+    package_paths :
+        /usr/share/dipy/nipy-dicom
 
 |--| then if ``/usr/share/nipy/dipy/`` contains the same ``nipy-dicom``
 package, this package will override a package with the same name and version
@@ -400,16 +393,12 @@ contained in ``/usr/share/dipy/nipy-dicom`` above.
 
 The configuration files can also include other configuration files::
 
-    {
-        "data" : {
-            "include": [
-                "~/data/other_data.json",
-                "~/data/more_data.json" ],
-            "package_paths" : [
-                "/usr/share/dipy/nipy-dicom"
-                ]
-            }
-    }
+    [data]
+    include :
+        ~/data/other_data.json
+        ~/data/more_data.json
+    package_paths :
+        /usr/share/dipy/nipy-dicom
 
 Values in included files take lower precedence than values in the file
 including them.
