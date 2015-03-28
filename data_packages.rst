@@ -355,7 +355,7 @@ Data configuration file(s)
 The default locations for configuration files are (in order of decreasing
 precedence):
 
-* Contents of file namd in ``DATATOOL_CONFIG`` environment variable;
+* Contents of file named in ``DATATOOL_CONFIG`` environment variable;
 * Contents of ``datatool.ini`` in ``$HOME/.datatool`` (more generally,
   directory returned by ``datatool.environment.get_user_dir()``);
 * Contents of ``datatool.ini`` in ``/etc/datatool`` (more generally, directory
