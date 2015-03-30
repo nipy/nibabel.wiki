@@ -418,6 +418,11 @@ package container paths are:
   generally, ``data`` subdirectories of directories returned by
   ``datatool.environment.get_share_dirs()``).
 
+Installing packages
+===================
+
+See [[data packages rethink|data_packages_rethink]].
+
 .. rubric:: Footnotes
 
 .. [#hg-describe] Apparently the ``hg`` equivalent of ``git describe`` is
