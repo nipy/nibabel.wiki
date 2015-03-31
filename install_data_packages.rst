@@ -96,8 +96,8 @@ The ``haxby==0.1`` dataset is a web directory.  We might have another dataset
 that is only stored as a zip file, say ``money-csvs-0.5.zip``.  Say it has
 groups ``['money_things_a', 'money_things_b']``.
 
-In this case, of the single ``datatool`` may not be able to fetch the data
-package groups separately.  So, if you do this::
+In this case, of the single zip file package storage, ``datatool`` may not be
+able to fetch the data package groups separately.  So, if you do this::
 
     datatool fetch money-csvs money_things_a
 
