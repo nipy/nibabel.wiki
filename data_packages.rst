@@ -421,7 +421,7 @@ package container paths are:
 Installing packages
 ===================
 
-See [[data packages rethink|data_packages_rethink]].
+See [[install_data_packages]].
 
 .. rubric:: Footnotes
 

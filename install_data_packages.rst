@@ -53,8 +53,8 @@ In the case of the Haxby dataset above, the known groups might be ``['subject1',
 'subject2', 'subject3', 'subject4', subject5', 'subject6', 'stimuli']``.
 
 Imagine that ``haxby==0.1`` is a known data package in some upstream archive.
-It is avaiable as a directory on a web server, perhaps at URL
-http://my.server.org/datapackages/haxby==0.1``.
+It is available as a directory on a web server, perhaps at URL
+http://my.server.org/datapackages/haxby==0.1.
 
 The user wants to fetch only a part of this data package - say only the files
 for subject 2.
@@ -63,26 +63,25 @@ They first tell data package where to look::
 
     datatool add-archive http://my.server.org/datapackages
 
-They then specify that they want to maintain a virtual copy of the data package
-locally::
-
-    datatool attach haxby>=0.1
-
 When they need the data, they ask for it::
 
     datatool fetch haxby subject1
 
-or, if they want the whole thing::
+This checks that the package ``haxby`` exists in a known location and fetches
+the data corresponding to group ``subject1``.
+
+If they want the whole thing::
 
     datatool fetch haxby all
 
-When fetching, ``datatool`` has to verify the stored group md5 against the
-calculated md5 of the calculated md5 signatures of the individual files.
+When fetching, ``datatool`` has to verify the stored group MD5 against the
+calculated MD5 of the calculated MD5 signatures of the individual files.
 
 In Python, if the user tries to fetch a certain resource, the library raises an
 informative error::
 
     >>> import datatool
+    >>> # Instantiate a local virtual copy of the dataset
     >>> haxby = datatools.get_package('haxby')
     >>> bold_fname = haxby['subject2']['session1']['bold'].filename
     DataToolError : please fetch 'subject2' group
@@ -100,9 +99,19 @@ groups ``['money_things_a', 'money_things_b']``.
 In this case, of the single ``datatool`` may not be able to fetch the data
 package groups separately.  So, if you do this::
 
-    datatool attach money-csvs
     datatool fetch money-csvs money_things_a
 
 then ``datatool`` has no choice but to download and unpack the whole zip file.
-In this case datatool emits a warning like ``No method for downloading
+In this case ``datatool`` emits a warning like ``No method for downloading
 individual groups from money-csvs, fetching whole package``.
+
+*********
+Questions
+*********
+
+* Which version, for ``datatool fetch haxby all``?   Probably always the latest
+  version;
+* Where does the package data go?  There has to be a default output directory.
+  Maybe take the directory at the top of the package search (container) path by
+  default, where the user can specify another directory, via something like
+  ``datatool download-path /path/to/some-directory``.
