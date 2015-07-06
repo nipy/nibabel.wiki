@@ -20,7 +20,8 @@ situations:
     * the get and set do not set off demanding computation (think IPython tab
       completion) AND
     * the get and set methods are private by convention or otherwise AND
-    * accessing the property has no unexpected side effects.
+    * accessing the property has no effect on the public-facing API of the
+      instance, other than the setter changing the value of the property.
 
 It is OK for a property setter to check the value being passed in, in order to
 raise an error for incorrect values.
