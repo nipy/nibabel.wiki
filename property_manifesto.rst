@@ -2,21 +2,30 @@
 Nipy properties manifesto
 #########################
 
-I read, for this, `PEP 8`_, and also page 241-2 of the book `programming in
-the .NET environment`_.  Quotes, summary below.
+Sources for this manifesto are `PEP 8`_, and also page 241-2 of the book
+`programming in the .NET environment`_.  Quotes, summary below.
 
-In summary, we propose that properties are OK if and only if:
+The basic principle is that a property should appear to behave more or less
+exactly as a standard object attribute.
 
-* they are simply used to make an attribute read only OR
-* they reproduce attribute access with run time check (raising errors)
-*but no change to* the attribute value being set AND
-* the get and set code is very short (in the order of 5 lines) AND
-* the get and set do not set off demanding computation (think ipython
-tab completion) AND
-* the get and set methods are private by convention or otherwise AND
-* accessing the property has no unexpected side effects
+In summary, we propose that properties are only OK in the following two
+situations:
 
-So, specifically, these are OK:
+1. the property only makes an attribute read only OR
+2. the property appears to the user as attribute access, with the following
+   restrictions:
+
+    * the setter code does not change the attribute value being set AND
+    * the get and set code is very short (in the order of 5 lines) AND
+    * the get and set do not set off demanding computation (think IPython tab
+      completion) AND
+    * the get and set methods are private by convention or otherwise AND
+    * accessing the property has no unexpected side effects.
+
+It is OK for a property setter to check the value being passed in, in order to
+raise an error for incorrect values.
+
+Specifically, these examples are OK:
 
 .. code::
 
