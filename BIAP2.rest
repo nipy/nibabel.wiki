@@ -2,6 +2,17 @@
 BIAP2 : Slicecopy
 #################
 
+******
+Status
+******
+
+Implemented as of Nibabel 2.0 with image proxy slicing : see
+http://nipy.org/nibabel/images_and_memory.html#saving-time-and-memory
+
+****
+BIAP
+****
+
 Please see https://github.com/nipy/nibabel/issues#issue/9 for motivation.
 
 Sometimes we have a biiig images and we don't want to load the whole array into
@@ -13,12 +24,11 @@ and then take out individual slices, as in something very approximately like::
 
     slice0 = img.get_slice(0)
 
-*********
 Questions
-*********
+=========
 
 Should ``slice0`` be a copy or a view?
-======================================
+--------------------------------------
 
 As from the previous discussion - [[BIAP1]] - an image may be a proxy or an
 array.
@@ -32,7 +42,7 @@ trying to avoid.  So, for a proxied image, we'd nearly always want to return a
 copy.
 
 What slices should the slicing allow?
-=====================================
+-------------------------------------
 
 The ``img.get_slice(0)`` syntax needs us to know what slice 0 is.  In a nifti
 image of 3 dimensions, the first is fastest changing on disk.  To be useful
@@ -71,9 +81,8 @@ contiguous slices, followed by integer slices.  So, all of these can be read
 directly off disk as slices.  Obviously the rules are the reverse for c-ordered
 arrays.
 
-****************************
 Option 1: fancy slice object
-****************************
+============================
 
 It's option 1 because it's the first one I thought of::
 
@@ -105,9 +114,8 @@ might unproxy the image.  At the moment, it's rather hidden whether the image is
 proxied or not on the basis that it's an optimization that should be
 transparent.
 
-*******************************
 Option 2: not-fancy method call
-*******************************
+===============================
 
 ::
 
