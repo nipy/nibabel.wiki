@@ -15,9 +15,9 @@ See image `in_memory` attribute and `uncache` method.
 
 We haven't implemented an `is_as_loaded` attribute yet.
 
-****
-BIAP
-****
+**********
+Background
+**********
 
 Nibabel implicitly has two types of images
 

@@ -9,9 +9,9 @@ Status
 Implemented as of Nibabel 2.0 with image proxy slicing : see
 http://nipy.org/nibabel/images_and_memory.html#saving-time-and-memory
 
-****
-BIAP
-****
+**********
+Background
+**********
 
 Please see https://github.com/nipy/nibabel/issues#issue/9 for motivation.
 
