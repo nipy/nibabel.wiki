@@ -101,17 +101,57 @@ On the other hand, the MINC format
        <HDF5 dataset "zspace": shape (), type "<i4">]
 
 This reflects MINC's lineage as C-library, where the C convention is for the
-first axis in an array is the slowest changing (``arr[0]`` in a 4D array would
-be the first volume).
+first axis in an array is the slowest changing. ``arr[0]`` in a C-convention
+4D array would be the first volume, where time (volume) is the slowest
+changing axis.
 
-In fact, HDF5 uses C storage order for standard contiguous arrays on disk -
-see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of the HDF5 user
-guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`_.
+MINC2 uses HDF5 storage, and HDF5 uses C storage order for standard contiguous
+arrays on disk - see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of
+the HDF5 user guide
+<http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`_.
 
 BrainVoyager `STC <STC format definition>`_ files store data in (fastest to
 slowest changing) order: columns (of slice); rows (of slice); time; slice.  The
 `VTC <VTC format definition>`_ stores the data in the (fast to slow) order:
 time; Anterior->Posterior; Superior->Inferior; Left->Right.
+
+The current nibabel convention
+==============================
+
+The nibabel rule of thumb has been that, when we return an image array, it
+should be in the order described in the format's user documentation.
+
+So, for NIfTI format images, the image dimension sizes are listed in fastest
+to slowest changing order, implying that the expected array to be returned
+will have that same axis order.  Time is always the fourth (rather than the
+first) dimension of a 4D NIfTI.  Nibabel NIfTI images return the array in that
+order, and the time / volume axis is the last in a 4D nibabel NIfTI image
+array.
+
+On the other hand MINC clearly expects that the axes will be returned in the
+order the axes are listed in the MINC file.  This is also (usually) the
+slowest-to-fastest changing order in the underlying file, and by convention,
+the first axis is the time axis.  Nibabel MINC images return the array in this
+same order with the time / volume axis first, but in general it returns the
+array with the axes in the order listed in the MINC file.
+
+We don't currently have BrainVoyager support, so this will be a decision we
+have to make before finalizing the API.
+
+**********************************
+Possible solutions to finding axes
+**********************************
+
+Finding the time / volume axis
+==============================
+
+At the moment, we can always identify the time axis in the NIfTI file, because
+it is the 4th axis in the returned image.
+
+This is probably so for:
+
+* PAR/REC
+* ECAT
 
 .. _MGH format: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/MghFormat
 .. _BV file format index page: http://support.brainvoyager.com/automation-aamp-development/23-file-formats.html.
