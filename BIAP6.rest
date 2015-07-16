@@ -72,7 +72,7 @@ Time axis as the fourth axis
 ============================
 
 In the NIfTI standard, time must be the fourth dimension.  Thus we can
-identify time, at least, but the fact that it is the fourth axis.
+identify time, at least, by the fact that it is the fourth axis.
 
 This also appears to be true of the MGH format. The dimensions are listed in
 order ``width, height, depth, nframes`` and "frames" is always the slowest
@@ -90,7 +90,7 @@ On the other hand, the MINC format
 #. gives specific names to the image data axes so we can directly find the
    time axis
 #. expects (given the common ordering of these names in MINC files) that the
-   time / slowest changing axis will be first::
+   time axis will be first::
 
     In [31]: mnc2 = h5py.File('nibabel/tests/data/minc2_4d.mnc', 'r')['minc-2.0']
     In [32]: mnc2['dimensions'].values()
@@ -100,4 +100,25 @@ On the other hand, the MINC format
     <HDF5 dataset "yspace": shape (), type "<i4">,
     <HDF5 dataset "zspace": shape (), type "<i4">]
 
+  This reflects MINC's lineage as C-library, where the C convention is for the
+  first axis in an array is the slowest changing (``arr[0]`` in a 4D array
+  would be the first volume).
+
+  In fact, HDF5 uses C storage order for standard contiguous arrays on disk -
+  see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of the HDF5 user
+  guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`.
+
+BrainVoyager `STC <STC format definition>`_ files store data in (fastest to
+slowest changing) order: columns (of slice); rows (of slice); time; slice.  The
+`VTC <VTC format definition>`_ stores the data in the (fast to slow) order:
+time; Anterior->Posterior; Superior->Inferior; Left->Right.
+
 .. _MGH format: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/MghFormat
+.. _BV file format index page: http://support.brainvoyager.com/automation-aamp-development/23-file-formats.html.
+.. _BV file format overview: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/382-developer-guide-26-file-formats-overview.html
+.. _vmr format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/385-developer-guide-26-the-format-of-vmr-files.html
+.. _STC format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/384-developer-guide-26-the-format-of-stc-files.html
+.. _VTC format defintion: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/379-users-guide-23-the-format-of-vtc-files.html.
+.. _NR-VMP format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/377-users-guide-23-the-format-of-nr-vmp-files.html;
+.. _AR-VMP format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/376-users-guide-23-the-format-of-ar-vmp-files.html
+.. _SMP format definition: : http://support.brainvoyager.com/automation-aamp-development/23-file-formats/476-the-format-of-smp-files.html.
