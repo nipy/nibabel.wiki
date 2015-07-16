@@ -92,21 +92,21 @@ On the other hand, the MINC format
 #. expects (given the common ordering of these names in MINC files) that the
    time axis will be first::
 
-    In [31]: mnc2 = h5py.File('nibabel/tests/data/minc2_4d.mnc', 'r')['minc-2.0']
-    In [32]: mnc2['dimensions'].values()
-    Out[32]:
-    [<HDF5 dataset "time": shape (2,), type "<f8">,
-    <HDF5 dataset "xspace": shape (), type "<i4">,
-    <HDF5 dataset "yspace": shape (), type "<i4">,
-    <HDF5 dataset "zspace": shape (), type "<i4">]
+       In [31]: mnc2 = h5py.File('nibabel/tests/data/minc2_4d.mnc', 'r')['minc-2.0']
+       In [32]: mnc2['dimensions'].values()
+       Out[32]:
+       [<HDF5 dataset "time": shape (2,), type "<f8">,
+       <HDF5 dataset "xspace": shape (), type "<i4">,
+       <HDF5 dataset "yspace": shape (), type "<i4">,
+       <HDF5 dataset "zspace": shape (), type "<i4">]
 
-  This reflects MINC's lineage as C-library, where the C convention is for the
-  first axis in an array is the slowest changing (``arr[0]`` in a 4D array
-  would be the first volume).
+This reflects MINC's lineage as C-library, where the C convention is for the
+first axis in an array is the slowest changing (``arr[0]`` in a 4D array would
+be the first volume).
 
-  In fact, HDF5 uses C storage order for standard contiguous arrays on disk -
-  see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of the HDF5 user
-  guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`.
+In fact, HDF5 uses C storage order for standard contiguous arrays on disk -
+see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of the HDF5 user
+guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`.
 
 BrainVoyager `STC <STC format definition>`_ files store data in (fastest to
 slowest changing) order: columns (of slice); rows (of slice); time; slice.  The
