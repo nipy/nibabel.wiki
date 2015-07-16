@@ -106,7 +106,7 @@ be the first volume).
 
 In fact, HDF5 uses C storage order for standard contiguous arrays on disk -
 see "7.3.2.5. C versus Fortran Dataspaces" in `chapter 7 of the HDF5 user
-guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`.
+guide <http://www.hdfgroup.org/HDF5/doc/UG/UG_frame12Dataspaces.html>`_.
 
 BrainVoyager `STC <STC format definition>`_ files store data in (fastest to
 slowest changing) order: columns (of slice); rows (of slice); time; slice.  The
