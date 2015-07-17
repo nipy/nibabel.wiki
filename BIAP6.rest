@@ -182,6 +182,20 @@ In NIfTI:
 * > 3D image: volume == a single slice over the final dim > 3 dimensions
   e.g.: ``arr[:, :, :, 2]`` (4D); ``arr[:, :, :, 0, 3]`` (5D).
 
+We saw above that the MGH format refers to a volume (in our sense) as a
+*frame*.  The fmristat software uses frame in the same way |--| e.g. `line 32
+of example.m
+<https://github.com/matthew-brett/fmristat/blob/master/fmristat/example.m#L32>`_.
+
+Unfortunately DICOM appears to use "frame" to mean a 2D slice.  For example,
+here is the definition of a "multi-frame image"::
+
+    3.8.9 Multi-frame image:
+        Image that contains multiple two-dimensional pixel planes.
+
+From `PS 3.3 of the 2011 DICOM standrd
+<http://medical.nema.org/Dicom/2011/11_03pu.pdf>`_.
+
 
 **********************************
 Possible solutions to finding axes
