@@ -71,21 +71,41 @@ identify the frequency, phase and slice-encoding axes.
 Time axis as the fourth axis
 ============================
 
-In the NIfTI standard, time must be the fourth dimension.  Thus we can
-identify time, at least, by the fact that it is the fourth axis.
+In the NIfTI standard, time must be the fourth dimension.
 
-This also appears to be true of the MGH format. The dimensions are listed in
-order ``width, height, depth, nframes`` and "frames" is always the slowest
-changing dimension in the image data buffer. Of course, in numpy, this does
-not tell us which axis this must be in the returned array, but at least the
-``load_mgh.m`` MATLAB function (see `MGH format`_) returns the frame axis as
-the last axis, as does nibabel.
+In fact, the NIfTI standard specifies that the fourth axis *must* be time.  If
+we want to store more than one volume that do not differ across time, then we
+have to set the 4th dimension to be length 1, and have 5th dimension have
+length > 1.  Quoting from the standard::
+
+   In NIFTI-1 files, dimensions 1,2,3 are for space, dimension 4 is for time,
+   and dimension 5 is for storing multiple values at each spatiotemporal
+   voxel.
+
+This arrangement happens in practice.  For example, SPM deformation fields
+have three values for each voxel (x, y, z displacement), and have shape (I, J,
+K, 1, 3)::
+
+    In [7]: img = nib.load('y_highres001.nii')
+    In [8]: img.shape
+    Out[8]: (121, 145, 121, 1, 3)
+
+So, for correctly written NIfTI images, we can identify time by the fact that
+it is the fourth axis.
+
+MGH format also appears to use the fourth dimension for time. The dimensions
+are listed in order ``width, height, depth, nframes`` and "frames" is always
+the slowest changing dimension in the image data buffer. Of course, in numpy,
+this does not tell us which axis this must be in the returned array, but at
+least the ``load_mgh.m`` MATLAB function (see `MGH format`_) returns the frame
+axis as the last axis, as does nibabel.
 
 The ECAT and PAR / REC formats seem to be primarily based on and stored as
 slices (2D arrays) which can then be concatenated to form volumes, implying a
-slowest-changing axis of volume.
+slowest-changing axis of volume.  Nibabel currently arranges PAR images with
+volume as the 4th and last axis.
 
-On the other hand, the MINC format
+On the other hand, the MINC format:
 
 #. gives specific names to the image data axes so we can directly find the
    time axis
@@ -115,6 +135,19 @@ slowest changing) order: columns (of slice); rows (of slice); time; slice.  The
 `VTC <VTC format definition>`_ stores the data in the (fast to slow) order:
 time; Anterior->Posterior; Superior->Inferior; Left->Right.
 
+Images can have more than four axes
+===================================
+
+We've already seen the example of NIfTI images where the 4th axis is length 1
+and the 5th axis is length 3, encoding a deformation field.
+
+This is a trick NIfTI uses to allow us to identify the "time" axis.
+
+We can also have (rarely) images of 5D, where the time axis has length > 1.
+For example, some MR acquisitions take two echoes per time point, so we might
+have an image of shape (64, 64, 32, 200, 2), where the fourth axis is time and
+the fifth axis is echo number.
+
 The current nibabel convention
 ==============================
 
@@ -137,6 +170,18 @@ array with the axes in the order listed in the MINC file.
 
 We don't currently have BrainVoyager support, so this will be a decision we
 have to make before finalizing the API.
+
+Distinguishing time and volume
+==============================
+
+A *volume* is a complete set of slices making up one brain image.
+
+In NIfTI:
+
+* 3D image: volume == image array i.e. ``arr[:, :, :]``;
+* > 3D image: volume == a single slice over the final dim > 3 dimensions
+  e.g.: ``arr[:, :, :, 2]`` (4D); ``arr[:, :, :, 0, 3]`` (5D).
+
 
 **********************************
 Possible solutions to finding axes
