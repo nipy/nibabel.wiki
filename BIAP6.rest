@@ -62,7 +62,7 @@ is the phase encoding axis.  Now we can label all four of our axes:
 
 In fact the NIfTI format can store this information.  NIfTI specifies that the
 fourth image dimension should have units in terms of time (seconds), frequency
-(Hertz, radians per second) or concentraion (parts per million), where the
+(Hertz, radians per second) or concentration (parts per million), where the
 value difference between elements on the fourth axis is in
 ``img.header['pixdim'][4]``, and the units of this difference are available in
 ``img.header['xyzt_units']``.  The field ``img.header['dim_info']`` can
@@ -196,13 +196,39 @@ here is the definition of a "multi-frame image"::
 From `PS 3.3 of the 2011 DICOM standrd
 <http://medical.nema.org/Dicom/2011/11_03pu.pdf>`_.
 
-
 **********************************
 Possible solutions to finding axes
 **********************************
 
-Finding the time / volume axis
-==============================
+A general solution for finding axes would be to attach axis labels to the
+returned image data array, or to the image object.
+
+A less general solution would be to identify the time axis by convention - say
+- by being the fourth axis in a 4D array.
+
+Finding the time axis is an urgent problem, because we are currently
+considering utility routines for (spatial) smoothing, and viewing images, that
+need to know which axis is time.
+
+General solution: associating axes and labels
+=============================================
+
+Possible options:
+
+* Add a property `time_axis_index` to the image class.  This always returns 3
+  (4th axis) for images other than MINC.  For MINC, it returns the index of
+  the image dimension labeled ``time``;
+* Add a property `axis_labels` to the image class.  By default, most image
+  types return `'i', 'j', 'k', 'time'`.  MINC returns the image dimension
+  labels;
+* Copy or depend on datarray_ (no other dependencies) or `xray` (depends on
+  Pandas).  Use these to attach labels directly to the image data array axes.
+  These labels could then be preserved through operations like slicing.
+
+Using convention : enforcing time as 4th axis
+=============================================
+
+This solution could be implemented as well as the solution using labels.
 
 At the moment, we can always identify the time axis in the NIfTI file, because
 it is the 4th axis in the returned image.
@@ -211,6 +237,30 @@ This is probably so for:
 
 * PAR/REC
 * ECAT
+* MGH
+
+but not so for MINC1 or MINC2, where time is typically (?always) the first
+axis.
+
+One option would be to make a new MINC1, MINC2 image class that reorders the
+MINC axes to have time last.  Call these new classes `NiMINC1, NiMINC2`.
+
+In order to avoid surprise, we continue to return MINC1, MINC2 class images
+from `nibabel.load`, but give a ``DeprecationWarning`` when doing this, saying
+that the default load will change in future versions of nibabel, and
+suggesting the `as_niminc=True` keyword-only argument to load, defaulting to
+`as_niminc=False` (giving the current nibabel behavior).
+
+In Nibabel 3.0, we require the `as_niminc` keyword argument.
+
+In Nibabel 4.0, we default to `as_niminc=True`.
+
+We would still have to deal with MINC1, MINC2 images in memory - and therefore
+cannot in general assume that the fourth dimension of any image data array is
+time.  In order to deal with this, routines that need to know the time
+dimension would have to check whether they were dealing with MINC1, MINC2,
+which ends up being similar to the `time_axis_index` option above.
+
 
 .. _MGH format: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/MghFormat
 .. _BV file format index page: http://support.brainvoyager.com/automation-aamp-development/23-file-formats.html.
@@ -221,3 +271,5 @@ This is probably so for:
 .. _NR-VMP format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/377-users-guide-23-the-format-of-nr-vmp-files.html;
 .. _AR-VMP format definition: http://support.brainvoyager.com/automation-aamp-development/23-file-formats/376-users-guide-23-the-format-of-ar-vmp-files.html
 .. _SMP format definition: : http://support.brainvoyager.com/automation-aamp-development/23-file-formats/476-the-format-of-smp-files.html.
+.. _datarray: https://pypi.python.org/pypi/datarray
+.. _xray: https://pypi.python.org/pypi/xray
