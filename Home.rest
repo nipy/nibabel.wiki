@@ -2,9 +2,10 @@ We're trying out the wiki for code design discussions.
 
 These are the current *BIAPs* - niBabel increased awesomeness proposals.
 
-* [[BIAP3]] - a JSON nifti header extension
-* [[BIAP4]] - merge of nibabel and dcmstack
-* [[BIAP5]] - a streamlines converter
+* [[BIAP3]] - a JSON nifti header extension;
+* [[BIAP4]] - merge of nibabel and dcmstack;
+* [[BIAP5]] - a streamlines converter;
+* [[BIAP6]] - identifying time and other axes in images.
 
 These are retired BIAPS:
 
