@@ -183,8 +183,8 @@ In NIfTI:
   e.g.: ``arr[:, :, :, 2]`` (4D); ``arr[:, :, :, 0, 3]`` (5D).
 
 We saw above that the MGH format refers to a volume (in our sense) as a
-*frame*.  The fmristat software uses frame in the same way |--| e.g. `line 32
-of example.m
+*frame*.  ECAT has the same usage - a frame is a 3D volume. The fmristat
+software uses frame in the same sense |--| e.g. `line 32 of example.m
 <https://github.com/matthew-brett/fmristat/blob/master/fmristat/example.m#L32>`_.
 
 Unfortunately DICOM appears to use "frame" to mean a 2D slice.  For example,

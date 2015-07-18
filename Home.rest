@@ -5,17 +5,18 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 * [[BIAP3]] - a JSON nifti header extension;
 * [[BIAP4]] - merge of nibabel and dcmstack;
 * [[BIAP5]] - a streamlines converter;
-* [[BIAP6]] - identifying time and other axes in images.
+* [[BIAP6]] - identifying time and other axes in images;
+* [[BIAP7]] - loading multiple images.
 
 These are retired BIAPS:
 
-* [[BIAP1]] - towards partially immutable images
-* [[BIAP2]] - slice by slice read of large images
+* [[BIAP1]] - towards partially immutable images;
+* [[BIAP2]] - slice by slice read of large images.
 
 In parallel - there are some general discussions:
 
-* the nibabel image model in [[image_model]]
-* working out data packages in [[data_packages]]
-* a manifesto about when to use properties in [[property_manifesto]]
+* the nibabel image model in [[image_model]];
+* working out data packages in [[data_packages]];
+* a manifesto about when to use properties in [[property_manifesto]];
 * NIfTI metadata extension [[NIfTI metadata extension]]
    * [[JSON header extension]]
