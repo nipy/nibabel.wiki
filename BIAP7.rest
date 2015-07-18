@@ -28,13 +28,13 @@ do not have the same 3D dimensions.
 It would be better if we could allow loading multiple images with different
 image dimensions, from a single ECAT file.
 
-`Vista data format` and `Lipsia format` are also formats that allow saving
+`Vista data format`_ and `Lipsia format`_ are other formats that allow saving
 multiple images with different image dimensions in the same file.  We don't
 currently support Lipsia or Vista formats and it is not clear how we would do
 that with the current ``load`` API.
 
 We have had some discussion about saving multiple images into a
-single HDF5 file - see discussion at https://github.com/nipy/nibabel/pull/215#issuecomment-122357444
+single HDF5 file - see https://github.com/nipy/nibabel/pull/215#issuecomment-122357444
 
 It can be useful to load 4D images as multiple 3D images
 ========================================================
@@ -45,7 +45,7 @@ When we are doing motion correction, we often want to split up a 4D image into
 separate 3D images.
 
 Motion estimation results in different affines for each volume in the 4D time
-series.  At the moment we have no way of representing these affines with a 4D
+series.  At the moment we have no API for returning these affines with a 4D
 image.  One way of doing that is to load the 4D image and affines as a
 sequence of 3D images, each with their own affine.
 
@@ -63,10 +63,11 @@ Options
 Return an image sequence from ``load`` for some file formats
 ************************************************************
 
-We don't currently load ECAT files from the ``nibabel.load`` function.
+We don't currently load ECAT files from the top-level ``nibabel.load``
+function.
 
-We do have ``nibabel.ecat.load`` though, which raises an error for an ECAT
-file having frames with different image dimensions.
+We do have ``nibabel.ecat.load``, which raises an error for an ECAT file
+having frames with different image dimensions.
 
 We could therefore choose to return a sequence of images from ``nibabel.load``
 on an ECAT file, with one element per frame in the ECAT file.
@@ -78,8 +79,8 @@ as a default.
 We would have to work out how to deal with ``nibabel.ecat.load``.
 
 The same principles apply to the Lipsia / Vista formats, except we have no
-backward-compatibility problems, and it seems to be more common to mix image
-types in a single file.
+backward-compatibility problems, and it seems to be more common for these
+formats to mix image types in a single file.
 
 ***************************************
 Add a ``load_multi`` top-level function
