@@ -102,3 +102,14 @@ header extension or the SPM ``.mat`` file.
 .. _Vista data format: http://www.cs.ubc.ca/labs/lci/vista/file.html
 
 .. vim:ft=rst
+
+
+***************************************
+Next steps:
+***************************************
+
+
+* Make sure there are use-cases where you could wish to call `load` vs. `load_multi` on the same image (perhaps a Nifti image with different affines for each volume)
+* Investigate AFNI file formats as a use-case for this.
+* Check the `nilearn` codebase, see if `iter_img` and `slice_img` functions might offer a post-`load` alternative. Also check if those functions could be deprecated in favor of slicing / iterating on `dataobj`
+* Create a new issue to implement getting an iterator on `dataobj`?
