@@ -6,7 +6,8 @@ These are the current *BIAPs* - niBabel increased awesomeness proposals.
 * [[BIAP4]] - merge of nibabel and dcmstack;
 * [[BIAP5]] - a streamlines converter;
 * [[BIAP6]] - identifying time and other axes in images;
-* [[BIAP7]] - loading multiple images.
+* [[BIAP7]] - loading multiple images;
+* [[BIAP8]] - loading image data as floating point.
 
 These are retired BIAPS:
 
