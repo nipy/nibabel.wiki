@@ -6,7 +6,9 @@ BIAP8 - always load image data as floating point
 Status
 ******
 
-In discussion
+In discussion.
+
+See `this mailing list thread <https://mail.python.org/pipermail/neuroimaging/2015-July/thread.html#21>`_ for discussion on an earlier version of this proposal.
 
 **********
 Background
