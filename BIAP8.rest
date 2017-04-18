@@ -36,12 +36,12 @@ At the moment, if you do this::
 
 then the data type (dtype) of the returned data array depends on the values in
 the header of ``my_image.nii``.   Specifically, if the raw on-disk data type
-is ``np.int16`` (it is often is) and the header scalefactor values are default
-(1 for slope, 0 for intercept) then you will get back an array of the on disk
-data type - here - ``np.int16``.
+is ``np.int16`` (it often is) and the header scalefactor values are default (1
+for slope, 0 for intercept) then you will get back an array of the on-disk
+data type - here ``np.int16``.
 
-This is very efficient on memory, but it can be a real trap unless you
-are careful.
+This is very efficient in terms of memory, but it can be a real trap unless
+you are careful.
 
 For example, let's say you had a pipeline where you did this::
 
@@ -49,10 +49,10 @@ For example, let's say you had a pipeline where you did this::
 
 That would work fine most of the time, when the data on disk is
 floating point, or the scalefactors are not default (1, 0).   Then one
-day, you get an image with ``int16`` data type on disk and 1, 0 scalefactors,
-and your `sum` calculation silently overflows.    I (MB) ran into this when
-teaching - I had to cast some image arrays to floating point to get sensible
-answers.
+day, you get an image with ``int16`` data type on disk and (1, 0)
+scalefactors, and your `sum` calculation is now being done in int16, and
+silently overflows.  I (MB) ran into this when teaching - I had to cast some
+image arrays to floating point to get sensible answers.
 
 Current implementation
 ======================
@@ -88,27 +88,28 @@ Proposal - add, prefer ``get_fdata`` method
 
 The future default behavior of nibabel should be to do the thing least likely
 to trip you up by accident.  But - we do not want the result of ``get_data``
-to change between nibabel versions.
+to change silently between nibabel versions.
 
 * step 1: now - add ``get_fdata`` method::
 
     def get_fdata(self, dtype=np.float64):
-        """ Return floating point image data with any necessary scalng applied
+        """ Return floating point image data with necessary scalng applied.
 
-        If the image data is a array proxy (data not yet read from disk) then
-        read the data, and store in an internal cache.  Future calls to
-        ``get_fdata`` on the same instance will return the cached copy.
+        If the image data is an array proxy (data not yet read from disk) then
+        read the data from file, and retain the result in an internal cache.
+        Future calls to ``get_fdata`` on the same image instance will return
+        the cached copy.
 
         Parameters
         ----------
         dtype : numpy dtype specifier
             A numpy dtype specifier specifying a floating point type.  Data is
-            returned as this floating point type.
+            returned as this floating point type.  Default is ``np.float64``.
 
         Returns
         -------
         fdata : array
-            array of image data of data type `dtype`.
+            Array of image data of data type `dtype`.
         """
         dtype = np.dtype(dtype)
         if not issubclass(dtype, np.inexact):
@@ -121,14 +122,26 @@ to change between nibabel versions.
 
   Add warning about pending deprecation in ``get_data`` method, with
   suggestion to use ``get_fdata`` or ``np.asanyarray(img.dataobj)`` if you
-  want the previous behavior.
+  want the previous behavior, on the lines of::
+
+    We recommend you use the ``get_fdata`` method instead of the ``get_data``
+    method, because it is easier to predict the return data type.  We will
+    deprecate the ``get_data`` method around April 2018, and remove it around
+    April 2020.
+
+    If you don't care about the predictability of the return data type, and
+    you want the minimum possible data size in memory, you can replicate the
+    array that would be returned by ``img.get_data()`` by using
+    ``np.asanyarray(img.dataobj)``.
 
   Add floating point cache ``self._fdata_cache`` to cache cleared by
   ``uncache`` method.
 
 * step 2: around one year from now - deprecate ``get_data`` method;
 
-* step 3: around three years from now - remove ``get_data`` method and
-  associated ``self._data_cache`` attribute.
+* step 3: around three years from now - make ``get_data`` method raise an
+  error such as ``NotImplementedError`` with a helpful message, and remove
+  associated ``self._data_cache`` attribute.  Leave this error in place for
+  a long time, to help people porting older code.
 
 .. vim: ft=rst
