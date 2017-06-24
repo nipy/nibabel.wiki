@@ -87,17 +87,19 @@ We chose the name "nipy_header_version" in the hope that this would not often
 occur in an unrelated JSON file.
 
 * First version will be "1.0".
-* Versioning will use Semantic Versioning of form ``major.minor[.pico[-extra]]``
-  where ``major``, ``minor``, ``pico`` are all integers, ``extra`` may be a
-  string, and both ``pico`` and ``extra`` are optional.  Header versions with
-  the same ``major`` value are forwards compatible -- that is, a reader that can
-  read a header with a particular major version should be able to read any
-  header with that major version.  Specifically, any changes to the header
-  format within major version number should allow older readers of that major
-  version to read the header correctly, but can expand on the information in the
-  header, so that older readers can safely ignore new information in the header.
-* All fields other than ``nipy_header_version`` are optional.  ``hdr`` above is
-  therefore the minimal valid header.
+* Versioning will use `Semantic Versioning <http://semver.org>`_ of form
+  ``major.minor[.patch[-extra]]`` where ``major``, ``minor``, ``patch`` are
+  all integers, ``extra`` may be a string, and both ``patch`` and ``extra``
+  are optional.  Header versions with the same ``major`` value are `forwards
+  compatible <https://en.wikipedia.org/wiki/Forward_compatibility>`_ -- that
+  is, a reader that can read a header with a particular major version should
+  be able to read any header with that major version.  Specifically, any
+  changes to the header format within major version number should allow older
+  readers of that major version to read the header correctly, but can expand
+  on the information in the header, so that older readers can safely ignore
+  new information in the header.
+* All fields other than ``nipy_header_version`` are optional.  The dict in
+  ``hdr`` above is therefore the minimal valid header.
 
 *****************************************************
 The header will usually contain image metadata fields
@@ -185,7 +187,7 @@ disk.  The first name in ``axis_names`` corresponds to the axis over which
 the data on disk varies fastest, and the last corresponds to the axis over which
 the data varies slowest.
 
-For a Nifti image, nibabel (and nipy) will create an image where the axes have
+For a NIfTI image, nibabel (and nipy) will create an image where the axes have
 this same fastest to slowest ordering in memory.  For example, let's say the
 read image is called ``img``. ``img`` has shape (4, 5, 6, 10), and a 2-byte
 datatype such as int16. In the case of the nifti default fastest-slowest ordered
@@ -266,6 +268,8 @@ In this case, axis metadata values may be:
   ...) array gives N vectors or arrays with one (vector, array) corresponding
   to each point in the image axis.
 
+.. Might there be a dictionary of values for each element along an axis?
+
 More than one axis name for ``applies_to`` specifies that any values in the
 element apply to the combination of the given axes.
 
@@ -312,8 +316,8 @@ The ``q_vector`` axis metadata field
 We define an axis metadata field ``q_vector`` which gives the q vector
 corresponding to the diffusion gradients applied.
 
-The ``q_vector`` should apply to (``applies_to``) one axis corresponds to the
-image volume axis.   The ``q_vector`` is a dict / object with two fields,
+The ``q_vector`` should apply to (``applies_to``) one axis, where that axis is
+the image volume axis.   The ``q_vector`` is a dict / object with two fields,
 ``spatial_axes`` and ``array``.
 
 If there are T volumes then the array will be of shape (T, 3).  One row from
