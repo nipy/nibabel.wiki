@@ -190,7 +190,7 @@ the data varies slowest.
 For a NIfTI image, nibabel (and nipy) will create an image where the axes have
 this same fastest to slowest ordering in memory.  For example, let's say the
 read image is called ``img``. ``img`` has shape (4, 5, 6, 10), and a 2-byte
-datatype such as int16. In the case of the nifti default fastest-slowest ordered
+datatype such as int16. In the case of the NIfTI default fastest-slowest ordered
 array, the distance in memory between ``img[0, 0, 0, 0]`` and ``img[1, 0, 0,
 0]`` is 2 bytes, and the distance between ``img[0, 0, 0, 0]`` and ``img[0, 0, 0,
 1]`` is 4 * 5 * 6 * 2 = 240 bytes.  The names in ``axis_names`` will then refer
@@ -237,7 +237,7 @@ example, the following would be valid axis metadata elements:
     The ``applies_to`` field plays the role of a dictionary key for each axis
     metadata element, where the rest of the fields in the element are a dict
     giving the value.  For example, in Python (but not in JSON, we could
-    represent the above as::
+    represent the above as:
 
     >>> hdr = dict(nipy_header_version='1.0',
     ...            axis_names = ["frequency", "phase", "slice", "time"],
