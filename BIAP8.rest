@@ -2,5 +2,5 @@
 BIAP8 - always load image data as floating point
 ################################################
 
-Please see `https://nipy.org/nibabel/devel/biaps/biap_0008`_ and the source at
-`https://github.com/nipy/nibabel/blob/master/doc/source/devel/biaps/biap_0008.rst`_.
+Please see https://nipy.org/nibabel/devel/biaps/biap_0008 and the source at
+https://github.com/nipy/nibabel/blob/master/doc/source/devel/biaps/biap_0008.rst.
